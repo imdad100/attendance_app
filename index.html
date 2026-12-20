@@ -391,13 +391,55 @@
       box-shadow: 0 4px 10px rgba(185, 28, 28, 0.35);
     }
 
+    /* ================= CLASS-SECTION FILTER & GROUP HEADER ================= */
+    .cs-filter-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .cs-filter-bar::-webkit-scrollbar { display: none; }
+    .cs-filter-pill {
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-muted);
+      border-radius: 50px;
+      padding: 6px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cs-filter-pill.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #ffffff;
+      border-color: var(--primary-dark);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+    }
+    .cs-group-divider {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 14px;
+      margin: 14px 0 8px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
     /* ================= SLIDING ACCORDION PAPER CARDS ================= */
     .paper-accordion-card {
       background: #ffffff;
       border: 1px solid var(--border-soft);
       border-radius: 20px;
       box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       overflow: hidden;
       transition: box-shadow 0.22s ease, border-color 0.22s ease;
     }
@@ -1034,10 +1076,11 @@
                   <th class="py-2">Class-Section</th>
                   <th class="py-2">Subject</th>
                   <th class="py-2">Teacher</th>
+                  <th class="text-center py-2">Total</th>
                 </tr>
               </thead>
               <tbody id="sheetBody">
-                <tr><td colspan="4" class="p-4 text-center text-muted">Select date to view schedule</td></tr>
+                <tr><td colspan="5" class="p-4 text-center text-muted">Select date to view schedule</td></tr>
               </tbody>
             </table>
           </div>
@@ -1166,6 +1209,7 @@
         <div class="dash-spinner"></div>
         <p class="text-success fw-bold small mb-0">Loading Today's Exams &amp; Statistics...</p>
       </div>
+      <div id="csFilterBar" class="cs-filter-bar hidden"></div>
       <div id="paperList" class="hidden"></div>
     </div>
 
@@ -1407,6 +1451,9 @@
     // App State
     let currentUser = {};
     let todaysPapers = [];
+    let lastDashStats = {};
+    let lastSheetsMap = {};
+    let activeClassSectionFilter = "ALL";
     let selectedPaper = null;
     let selectedPaperIndex = -1;
     let cachedStudents = [];
@@ -1427,13 +1474,14 @@
 
     const classRank = {
       "play group": 1, "pg": 1, "nursery": 2, "nur": 2, "prep": 3, "kg": 4, "k.g": 4,
-      "1st": 5, "one": 5, "2nd": 6, "two": 6, "3rd": 7, "three": 7, "4th": 8, "four": 8,
-      "5th": 9, "five": 9, "6th": 10, "six": 10, "7th": 11, "seven": 11, "8th": 12, "eight": 12,
-      "9th": 13, "nine": 13, "10th": 14, "ten": 14, "ssc": 14, "1st year": 15, "11th": 15, "2nd year": 16, "12th": 16
+      "1st": 5, "one": 5, "1": 5, "2nd": 6, "two": 6, "2": 6, "3rd": 7, "three": 7, "3": 7,
+      "4th": 8, "four": 8, "4": 8, "5th": 9, "five": 9, "5": 9, "6th": 10, "six": 10, "6": 10,
+      "7th": 11, "seven": 11, "7": 11, "8th": 12, "eight": 12, "8": 12, "9th": 13, "nine": 13, "9": 13,
+      "10th": 14, "ten": 14, "10": 14, "ssc": 14, "1st year": 15, "11th": 15, "2nd year": 16, "12th": 16
     };
 
     // =========================================================================
-    // 2. HELPERS
+    // 2. HELPERS & STRICT EXAM MATCHING
     // =========================================================================
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -1443,6 +1491,95 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+    }
+
+    function normStr(val) {
+      return String(val == null ? "" : val).trim().toLowerCase();
+    }
+
+    function getClassRankVal(clsName) {
+      return classRank[normStr(clsName)] || 999;
+    }
+
+    function isPaperAssignedToUser(clsName, secName, assignedList) {
+      const clsLower = normStr(clsName);
+      const secLower = normStr(secName);
+      const fullDash = `${clsLower} - ${secLower}`;
+      const fullParen = `${clsLower} (${secLower})`;
+      const fullCompact = `${clsLower}-${secLower}`;
+
+      return (assignedList || []).some(item => {
+        const a = normStr(item);
+        if (!a) return false;
+        // Exact Class - Section match
+        if (a === fullDash || a === fullParen || a === fullCompact) return true;
+        // Backward compatibility: if only Class name was saved without section
+        if (!a.includes(" - ") && !a.includes("(") && !a.includes("-") && a === clsLower) return true;
+        return false;
+      });
+    }
+
+    // Strict exam matcher: checks exam_name, class, section, subject_name + session, exam_year, exam_month (when present)
+    function matchesExamRow(marksRow, paper) {
+      if (normStr(marksRow.exam_name) !== normStr(paper.examName)) return false;
+      if (normStr(marksRow.class) !== normStr(paper.class)) return false;
+      if (normStr(marksRow.section) !== normStr(paper.section)) return false;
+      if (normStr(marksRow.subject_name) !== normStr(paper.subject)) return false;
+
+      if (marksRow.session !== undefined && marksRow.session !== null && String(marksRow.session).trim() !== "" && paper.session) {
+        if (normStr(marksRow.session) !== normStr(paper.session)) return false;
+      }
+
+      const mYear = marksRow.exam_year !== undefined ? marksRow.exam_year : marksRow.year;
+      if (mYear !== undefined && mYear !== null && String(mYear).trim() !== "" && paper.examYear) {
+        if (normStr(mYear) !== normStr(paper.examYear)) return false;
+      }
+
+      const mMonth = marksRow.exam_month !== undefined ? marksRow.exam_month : marksRow.month;
+      if (mMonth !== undefined && mMonth !== null && String(mMonth).trim() !== "" && paper.examMonth) {
+        if (normStr(mMonth) !== normStr(paper.examMonth)) return false;
+      }
+
+      return true;
+    }
+
+    // Fetch active students map and optionally verify class/section if present on enrollment record
+    async function fetchActiveEnrollmentMap(studentIds) {
+      const map = {};
+      if (!studentIds || studentIds.length === 0) return map;
+      for (let i = 0; i < studentIds.length; i += 500) {
+        const chunk = studentIds.slice(i, i + 500);
+        const { data: enrollRows, error } = await supabaseClient
+          .from("Student _Enrollment")
+          .select("*")
+          .in("studentID", chunk)
+          .eq("status", "Active");
+        if (error) throw error;
+
+        (enrollRows || []).forEach(e => {
+          const eClass = e.class !== undefined ? e.class : (e.className !== undefined ? e.className : e.admissionClass);
+          const eSec = e.section !== undefined ? e.section : e.sectionName;
+          map[String(e.studentID)] = {
+            name: e.studentName || "",
+            father: e.fatherName || "",
+            photo: resolveBucketUrl(BUCKET_STUDENTS, e.photo),
+            className: eClass != null ? String(eClass).trim() : "",
+            sectionName: eSec != null ? String(eSec).trim() : ""
+          };
+        });
+      }
+      return map;
+    }
+
+    function enrollMatchesPaperClassSec(enrollObj, paper) {
+      if (!enrollObj) return false;
+      if (enrollObj.className && paper.class && normStr(enrollObj.className) !== normStr(paper.class)) {
+        return false;
+      }
+      if (enrollObj.sectionName && paper.section && normStr(enrollObj.sectionName) !== normStr(paper.section)) {
+        return false;
+      }
+      return true;
     }
 
     function getKarachiParts(dateObj = new Date()) {
@@ -1799,7 +1936,6 @@
             return { success: false, message: "Account is currently Inactive." };
           }
 
-          // Fetch employee photo from Employee_Sheet
           let empPhoto = "";
           try {
             let empRows = null;
@@ -1981,6 +2117,7 @@
           if (inst) inst.hide();
         }
       });
+      document.getElementById("csFilterBar").classList.add("hidden");
       document.getElementById("paperList").innerHTML = "";
       document.getElementById("paperList").classList.add("hidden");
       document.getElementById("dashLoader").classList.add("hidden");
@@ -1999,6 +2136,7 @@
       currentUser.fromTime = res.fromTime;
       currentUser.toTime = res.toTime;
       appCloseSeconds = res.secondsRemaining;
+      activeClassSectionFilter = "ALL";
 
       document.getElementById("dashUser").innerHTML = `User: <b>${escapeHtml(currentUser.name.toUpperCase())}</b> (${escapeHtml(currentUser.designation)})`;
       document.getElementById("sideUserName").innerText = currentUser.name.toUpperCase();
@@ -2065,6 +2203,8 @@
       document.getElementById("loginScreen").classList.remove("hidden");
       const off = bootstrap.Offcanvas.getInstance(document.getElementById("sideMenu"));
       if (off) off.hide();
+      document.getElementById("csFilterBar").innerHTML = "";
+      document.getElementById("csFilterBar").classList.add("hidden");
       document.getElementById("paperList").innerHTML = "";
     }
 
@@ -2143,7 +2283,7 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD (ASSIGNED CLASSES FILTER + SLIDING CARDS + SHEETS ENTRY)
+    // 5. DASHBOARD (EXACT EXAM + ACTIVE + ROLL-NO FILTERED STATS, CLASS-SECTION GROUPED)
     // =========================================================================
     async function loadDashboard() {
       try {
@@ -2159,9 +2299,9 @@
 
     async function getTodaysExamsAndStats() {
       const todayYMD = getKarachiParts().ymd;
-      const assignedLower = (currentUser.assignedClasses || []).map(c => c.toLowerCase().trim());
+      const assignedList = currentUser.assignedClasses || [];
 
-      if (assignedLower.length === 0) {
+      if (assignedList.length === 0) {
         return { papers: [], stats: {}, sheetsMap: {}, noAssignedClasses: true };
       }
 
@@ -2172,8 +2312,7 @@
       let papers = [];
       for (const row of examData) {
         if (normalizeDateToYMD(row.paper_date) === todayYMD) {
-          const clsLower = String(row.class || "").trim().toLowerCase();
-          if (!assignedLower.includes(clsLower)) continue;
+          if (!isPaperAssignedToUser(row.class, row.section, assignedList)) continue;
 
           const theory = Number(row.theory_marks) || 0;
           const practical = Number(row.practical_marks) || 0;
@@ -2181,9 +2320,11 @@
           papers.push({
             examName: row.exam_name || "",
             examYear: row.exam_year || "",
+            examMonth: row.exam_month || "",
             session: row.session || "",
             class: row.class || "",
             section: row.section || "",
+            classSectionKey: `${String(row.class || "").trim()} - ${String(row.section || "").trim()}`,
             subject: row.subject_name || "",
             teacher: row.teacher_name || "",
             paperDateYMD: todayYMD,
@@ -2192,15 +2333,25 @@
             practical: practical,
             totalMarks: theory + practical,
             passing: passing,
-            key: `${row.exam_name}_${row.class}_${row.section}_${row.subject_name}`
+            key: `${row.session || ""}_${row.exam_year || ""}_${row.exam_month || ""}_${row.exam_name}_${row.class}_${row.section}_${row.subject_name}`
           });
         }
       }
 
+      // Sort cleanly by Class Rank -> Section -> Subject
+      papers.sort((a, b) => {
+        const rA = getClassRankVal(a.class);
+        const rB = getClassRankVal(b.class);
+        if (rA !== rB) return rA - rB;
+        const secCmp = String(a.section).localeCompare(String(b.section));
+        if (secCmp !== 0) return secCmp;
+        return String(a.subject).localeCompare(String(b.subject));
+      });
+
       let stats = {};
       let sheetsMap = {};
       papers.forEach(p => {
-        stats[p.key] = { P: 0, A: 0, L: 0, Pending: 0, TotalCount: 0 };
+        stats[p.key] = { P: 0, A: 0, L: 0, Pending: 0, TotalCount: 0, seenStudents: new Set() };
       });
 
       if (papers.length > 0) {
@@ -2211,7 +2362,7 @@
           fetchAllRows(() =>
             supabaseClient
               .from("Exam_Marks_Sheet")
-              .select("exam_name, class, section, subject_name, attendance")
+              .select("*")
               .in("exam_name", examNames)
               .in("class", classes)
           ),
@@ -2222,32 +2373,56 @@
             .in("class", classes)
         ]);
 
+        // Fetch Active students from Student _Enrollment for all student_ids appearing in marksData
+        const allStudentIds = [...new Set(marksData.map(r => r.student_id).filter(Boolean))];
+        const activeEnrollMap = await fetchActiveEnrollmentMap(allStudentIds);
+
         for (const row of marksData) {
-          const matchPaper = papers.find(p =>
-            p.examName == row.exam_name &&
-            p.class == row.class &&
-            p.section == row.section &&
-            p.subject == row.subject_name
-          );
-          if (matchPaper) {
-            stats[matchPaper.key].TotalCount++;
-            const attn = row.attendance;
-            if (attn === "Present") stats[matchPaper.key].P++;
-            else if (attn === "Absent") stats[matchPaper.key].A++;
-            else if (attn === "Late") stats[matchPaper.key].L++;
-            else stats[matchPaper.key].Pending++;
-          }
+          const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
+          if (!rollStr) continue; // Only students whose roll number is issued for this exam
+
+          const sid = String(row.student_id || "").trim();
+          const enrollObj = activeEnrollMap[sid];
+          if (!enrollObj) continue; // Must be Active in Student _Enrollment
+
+          const matchPaper = papers.find(p => matchesExamRow(row, p));
+          if (!matchPaper) continue;
+
+          if (!enrollMatchesPaperClassSec(enrollObj, matchPaper)) continue;
+
+          const dedupKey = sid || rollStr;
+          if (stats[matchPaper.key].seenStudents.has(dedupKey)) continue;
+          stats[matchPaper.key].seenStudents.add(dedupKey);
+
+          stats[matchPaper.key].TotalCount++;
+          const attn = String(row.attendance || "").trim();
+          if (attn === "Present") stats[matchPaper.key].P++;
+          else if (attn === "Absent") stats[matchPaper.key].A++;
+          else if (attn === "Late") stats[matchPaper.key].L++;
+          else stats[matchPaper.key].Pending++;
         }
 
         if (!sheetsRes.error && sheetsRes.data) {
           sheetsRes.data.forEach(s => {
-            const k = `${s.exam_name}_${s.class}_${s.section}_${s.subject_name}`;
-            sheetsMap[k] = s;
+            const matchP = papers.find(p =>
+              normStr(p.examName) === normStr(s.exam_name) &&
+              normStr(p.class) === normStr(s.class) &&
+              normStr(p.section) === normStr(s.section) &&
+              normStr(p.subject) === normStr(s.subject_name)
+            );
+            if (matchP) {
+              sheetsMap[matchP.key] = s;
+            }
           });
         }
       }
 
       return { papers, stats, sheetsMap, noAssignedClasses: false };
+    }
+
+    function setClassSectionFilter(csKey) {
+      activeClassSectionFilter = csKey;
+      renderPaperCardsOnly();
     }
 
     function togglePaperCard(idx) {
@@ -2258,12 +2433,16 @@
 
     function renderDashboard(data) {
       document.getElementById("dashLoader").classList.add("hidden");
+      todaysPapers = data.papers;
+      lastDashStats = data.stats || {};
+      lastSheetsMap = data.sheetsMap || {};
+
+      const filterBar = document.getElementById("csFilterBar");
       const container = document.getElementById("paperList");
       container.classList.remove("hidden");
-      todaysPapers = data.papers;
-      container.innerHTML = "";
 
       if (data.noAssignedClasses) {
+        filterBar.classList.add("hidden");
         container.innerHTML = `
           <div class="bg-white border rounded-4 p-5 text-center text-muted shadow-sm">
             <i class="fas fa-user-lock fa-3x text-warning mb-3"></i>
@@ -2274,6 +2453,7 @@
       }
 
       if (todaysPapers.length === 0) {
+        filterBar.classList.add("hidden");
         container.innerHTML = `
           <div class="bg-white border rounded-4 p-5 text-center text-muted shadow-sm">
             <i class="fas fa-calendar-times fa-3x text-success opacity-50 mb-3"></i>
@@ -2283,17 +2463,67 @@
         return;
       }
 
+      // Build Class-Section filter bar
+      const csGroups = [...new Set(todaysPapers.map(p => p.classSectionKey))];
+      if (activeClassSectionFilter !== "ALL" && !csGroups.includes(activeClassSectionFilter)) {
+        activeClassSectionFilter = "ALL";
+      }
+
+      if (csGroups.length > 1) {
+        filterBar.classList.remove("hidden");
+        let barHtml = `<button class="cs-filter-pill ${activeClassSectionFilter === 'ALL' ? 'active' : ''}" onclick="setClassSectionFilter('ALL')">All (${todaysPapers.length})</button>`;
+        csGroups.forEach(cs => {
+          const cnt = todaysPapers.filter(p => p.classSectionKey === cs).length;
+          barHtml += `<button class="cs-filter-pill ${activeClassSectionFilter === cs ? 'active' : ''}" onclick="setClassSectionFilter('${escapeHtml(cs).replace(/'/g, "\\'")}')">${escapeHtml(cs)} (${cnt})</button>`;
+        });
+        filterBar.innerHTML = barHtml;
+      } else {
+        filterBar.classList.add("hidden");
+      }
+
+      renderPaperCardsOnly();
+    }
+
+    function renderPaperCardsOnly() {
+      const container = document.getElementById("paperList");
+      const filterBar = document.getElementById("csFilterBar");
+      container.innerHTML = "";
+
+      if (filterBar && !filterBar.classList.contains("hidden")) {
+        filterBar.querySelectorAll(".cs-filter-pill").forEach(btn => {
+          const isAll = btn.innerText.startsWith("All ");
+          if ((isAll && activeClassSectionFilter === "ALL") || (!isAll && btn.innerText.startsWith(activeClassSectionFilter + " ("))) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+      }
+
+      let lastRenderedGroup = "";
+
       todaysPapers.forEach((p, idx) => {
-        const s = data.stats[p.key];
-        const sheetLog = (data.sheetsMap || {})[p.key];
+        if (activeClassSectionFilter !== "ALL" && p.classSectionKey !== activeClassSectionFilter) return;
+
+        const s = lastDashStats[p.key];
+        const sheetLog = lastSheetsMap[p.key];
         p.sheetLog = sheetLog || null;
+
+        if (p.classSectionKey !== lastRenderedGroup) {
+          lastRenderedGroup = p.classSectionKey;
+          container.innerHTML += `
+            <div class="cs-group-divider">
+              <span><i class="fas fa-users me-1"></i> ${escapeHtml(p.classSectionKey)}</span>
+              <span class="badge bg-success rounded-pill">Exam Students: ${s.TotalCount}</span>
+            </div>`;
+        }
 
         container.innerHTML += `
           <div id="paper-card-${idx}" class="paper-accordion-card">
             <div class="paper-accordion-header" onclick="togglePaperCard(${idx})">
               <div class="flex-grow-1 overflow-hidden">
                 <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
-                  <span class="card-exam-header"><i class="fas fa-award"></i> ${escapeHtml(p.examName)}</span>
+                  <span class="card-exam-header"><i class="fas fa-award"></i> ${escapeHtml(p.examName)} ${p.examYear ? '(' + escapeHtml(p.examYear) + ')' : ''}</span>
                   <span class="total-badge">Total: ${s.TotalCount}</span>
                   ${s.Pending > 0 ? `<span class="pending-dot-badge">Pending: ${s.Pending}</span>` : `<span class="badge bg-success rounded-pill" style="font-size:0.68rem;">Completed</span>`}
                   ${sheetLog ? `<span class="sheets-done-badge"><i class="fas fa-check me-1"></i>Sheets Saved</span>` : ``}
@@ -2366,44 +2596,38 @@
 
       document.getElementById("loader").classList.remove("hidden");
       try {
-        // 1. Fetch Marks Sheet rows for this paper
-        const marksRows = await fetchAllRows(() =>
+        const marksRowsAll = await fetchAllRows(() =>
           supabaseClient
             .from("Exam_Marks_Sheet")
-            .select("roll_no, student_id, attendance")
+            .select("*")
             .eq("class", p.class)
             .eq("section", p.section)
             .eq("exam_name", p.examName)
             .eq("subject_name", p.subject)
         );
+        const marksRows = marksRowsAll.filter(r => matchesExamRow(r, p));
 
-        // 2. Check active students in Student _Enrollment
         const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
-        let activeSet = new Set();
-        for (let i = 0; i < studentIds.length; i += 500) {
-          const chunk = studentIds.slice(i, i + 500);
-          const { data: enrollRows, error } = await supabaseClient
-            .from("Student _Enrollment")
-            .select("studentID, status")
-            .in("studentID", chunk)
-            .eq("status", "Active");
-          if (error) throw error;
-          (enrollRows || []).forEach(e => activeSet.add(String(e.studentID)));
-        }
+        const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
 
-        // 3. Collect Absent or Pending (unmarked) roll numbers
         const absentRolls = [];
+        const seen = new Set();
         marksRows.forEach(r => {
-          const sid = String(r.student_id || "");
-          if (activeSet.size > 0 && !activeSet.has(sid)) return;
+          const rollStr = String(r.roll_no == null ? "" : r.roll_no).trim();
+          if (!rollStr) return;
+          const sid = String(r.student_id || "").trim();
+          const enrollObj = activeEnrollMap[sid];
+          if (!enrollObj || !enrollMatchesPaperClassSec(enrollObj, p)) return;
+          if (seen.has(sid || rollStr)) return;
+          seen.add(sid || rollStr);
+
           const attn = String(r.attendance || "").trim();
           if (attn === "Absent" || attn === "") {
-            absentRolls.push(String(r.roll_no).trim());
+            absentRolls.push(rollStr);
           }
         });
         absentRolls.sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
 
-        // 4. Check if entry already exists in Exam_Paper_Sheets_Log
         const { data: existingLog, error: logErr } = await supabaseClient
           .from("Exam_Paper_Sheets_Log")
           .select("*")
@@ -2524,7 +2748,7 @@
       if (page === "home") closeScanner();
     }
 
-    // --- DATE SHEET ---
+    // --- DATE SHEET (WITH TOTAL STUDENTS PER CLASS-SECTION) ---
     function openDateSheet() {
       const off = bootstrap.Offcanvas.getInstance(document.getElementById("sideMenu"));
       if (off) off.hide();
@@ -2543,35 +2767,75 @@
     }
 
     async function fetchDateSheet(dateStr) {
-      document.getElementById("sheetBody").innerHTML = `<tr><td colspan="4" class="p-3 text-center"><div class="spinner-border text-success spinner-border-sm"></div></td></tr>`;
+      document.getElementById("sheetBody").innerHTML = `<tr><td colspan="5" class="p-3 text-center"><div class="spinner-border text-success spinner-border-sm"></div></td></tr>`;
       try {
         const examData = await fetchAllRows(() =>
-          supabaseClient.from("Exam_Date_Sheet").select("class, section, subject_name, teacher_name, paper_date")
+          supabaseClient.from("Exam_Date_Sheet").select("*")
         );
         const schedule = examData
           .filter(r => normalizeDateToYMD(r.paper_date) === dateStr)
           .map(r => ({
+            examName: r.exam_name || "",
+            examYear: r.exam_year || "",
+            examMonth: r.exam_month || "",
+            session: r.session || "",
             class: r.class || "",
             section: r.section || "",
             subject: r.subject_name || "",
-            teacher: r.teacher_name || ""
+            teacher: r.teacher_name || "",
+            totalStudents: 0
           }));
+
+        if (schedule.length > 0) {
+          const examNames = [...new Set(schedule.map(s => s.examName))];
+          const classes = [...new Set(schedule.map(s => s.class))];
+
+          const marksData = await fetchAllRows(() =>
+            supabaseClient
+              .from("Exam_Marks_Sheet")
+              .select("*")
+              .in("exam_name", examNames)
+              .in("class", classes)
+          );
+
+          const stuIds = [...new Set(marksData.map(r => r.student_id).filter(Boolean))];
+          const activeEnrollMap = await fetchActiveEnrollmentMap(stuIds);
+
+          const seenPerPaper = schedule.map(() => new Set());
+          marksData.forEach(row => {
+            const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
+            if (!rollStr) return;
+            const sid = String(row.student_id || "").trim();
+            const enrollObj = activeEnrollMap[sid];
+            if (!enrollObj) return;
+
+            schedule.forEach((p, idx) => {
+              if (!matchesExamRow(row, p)) return;
+              if (!enrollMatchesPaperClassSec(enrollObj, p)) return;
+              const dk = sid || rollStr;
+              if (seenPerPaper[idx].has(dk)) return;
+              seenPerPaper[idx].add(dk);
+              p.totalStudents++;
+            });
+          });
+        }
+
         renderDateSheet(schedule);
       } catch (err) {
-        document.getElementById("sheetBody").innerHTML = `<tr><td colspan="4" class="p-4 text-center text-danger fw-bold">Error loading schedule</td></tr>`;
+        document.getElementById("sheetBody").innerHTML = `<tr><td colspan="5" class="p-4 text-center text-danger fw-bold">Error loading schedule</td></tr>`;
       }
     }
 
     function renderDateSheet(data) {
       const tb = document.getElementById("sheetBody");
       if (!data || data.length === 0) {
-        tb.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-muted fw-bold">No Papers Scheduled</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-muted fw-bold">No Papers Scheduled</td></tr>`;
         return;
       }
 
       data.sort((a, b) => {
-        const rA = classRank[a.class.toLowerCase()] || 99;
-        const rB = classRank[b.class.toLowerCase()] || 99;
+        const rA = getClassRankVal(a.class);
+        const rB = getClassRankVal(b.class);
         if (rA !== rB) return rA - rB;
         return a.section.localeCompare(b.section);
       });
@@ -2583,6 +2847,7 @@
           <td class="fw-bold text-success text-start">${escapeHtml(d.class)} (${escapeHtml(d.section)})</td>
           <td class="small fw-bold text-start">${escapeHtml(d.subject)}</td>
           <td class="small text-muted text-start">${escapeHtml(d.teacher)}</td>
+          <td class="text-center"><span class="badge bg-dark rounded-pill">${d.totalStudents}</span></td>
         </tr>`;
       });
       tb.innerHTML = html;
@@ -2599,56 +2864,49 @@
     }
 
     // =========================================================================
-    // 6. STUDENT LIST (WITH PHOTOS & PENDING REMARKS)
+    // 6. STUDENT LIST (STRICT EXAM + ACTIVE + ROLL-NO)
     // =========================================================================
     async function getStudentListFromSupabase(status, examContext) {
-      const marksRows = await fetchAllRows(() =>
+      const marksRowsAll = await fetchAllRows(() =>
         supabaseClient
           .from("Exam_Marks_Sheet")
-          .select("roll_no, student_id, attendance")
+          .select("*")
           .eq("class", examContext.class)
           .eq("section", examContext.section)
           .eq("exam_name", examContext.examName)
           .eq("subject_name", examContext.subject)
       );
 
+      const marksRows = marksRowsAll.filter(r => matchesExamRow(r, examContext));
+
       const filtered = marksRows.filter(row => {
-        const attn = row.attendance;
-        if (status === "Pending") return !attn || attn === "";
+        const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
+        if (!rollStr) return false;
+        const attn = String(row.attendance || "").trim();
+        if (status === "Pending") return attn === "";
         return attn === status;
       });
 
       if (filtered.length === 0) return [];
 
       const studentIds = [...new Set(filtered.map(r => r.student_id).filter(Boolean))];
-      let studentMap = {};
-      for (let i = 0; i < studentIds.length; i += 500) {
-        const chunk = studentIds.slice(i, i + 500);
-        const { data: enrollRows, error } = await supabaseClient
-          .from("Student _Enrollment")
-          .select("studentID, studentName, fatherName, status, photo")
-          .in("studentID", chunk)
-          .eq("status", "Active");
-        if (error) throw error;
-        (enrollRows || []).forEach(e => {
-          studentMap[String(e.studentID)] = {
-            name: e.studentName || "",
-            father: e.fatherName || "",
-            photo: resolveBucketUrl(BUCKET_STUDENTS, e.photo)
-          };
-        });
-      }
+      const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
 
       const list = [];
+      const seen = new Set();
       filtered.forEach(r => {
-        const sid = String(r.student_id);
-        if (studentMap[sid]) {
+        const sid = String(r.student_id || "").trim();
+        const rollStr = String(r.roll_no || "").trim();
+        const enrollObj = activeEnrollMap[sid];
+        if (enrollObj && enrollMatchesPaperClassSec(enrollObj, examContext)) {
+          if (seen.has(sid || rollStr)) return;
+          seen.add(sid || rollStr);
           list.push({
-            roll: r.roll_no,
+            roll: rollStr,
             id: sid,
-            name: studentMap[sid].name,
-            father: studentMap[sid].father,
-            photo: studentMap[sid].photo
+            name: enrollObj.name,
+            father: enrollObj.father,
+            photo: enrollObj.photo
           });
         }
       });
@@ -2771,6 +3029,8 @@
           class: selectedPaper.class,
           section: selectedPaper.section,
           examName: selectedPaper.examName,
+          examYear: selectedPaper.examYear,
+          examMonth: selectedPaper.examMonth,
           subject: selectedPaper.subject,
           session: selectedPaper.session,
           user: currentUser.name
@@ -2804,9 +3064,9 @@
       const kp = getKarachiParts();
       const first = payloads[0];
 
-      const { data: marksRows, error: fetchErr } = await supabaseClient
+      const { data: marksRowsAll, error: fetchErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
-        .select("id, roll_no, student_id, attendance")
+        .select("*")
         .eq("class", first.class)
         .eq("section", first.section)
         .eq("exam_name", first.examName)
@@ -2814,9 +3074,11 @@
 
       if (fetchErr) return { success: false, message: fetchErr.message };
 
+      const marksRows = (marksRowsAll || []).filter(r => matchesExamRow(r, first));
+
       const markInfoByRoll = {};
-      (marksRows || []).forEach(r => {
-        markInfoByRoll[String(r.roll_no)] = { id: r.id, attendance: r.attendance };
+      marksRows.forEach(r => {
+        markInfoByRoll[String(r.roll_no).trim()] = { id: r.id, attendance: r.attendance };
       });
 
       const allStudentIds = payloads.map(p => Number(p.studentId) || p.studentId);
@@ -2829,7 +3091,7 @@
       let marksUpdatedCount = 0;
 
       payloads.forEach(p => {
-        const markRow = markInfoByRoll[String(p.rollNo)];
+        const markRow = markInfoByRoll[String(p.rollNo).trim()];
         const alreadyInMarks = markRow && markRow.attendance && String(markRow.attendance).trim() !== "";
 
         if (!markRow || alreadyInMarks) {
@@ -2930,6 +3192,8 @@
         class: selectedPaper.class,
         section: selectedPaper.section,
         examName: selectedPaper.examName,
+        examYear: selectedPaper.examYear,
+        examMonth: selectedPaper.examMonth,
         subject: selectedPaper.subject,
         session: selectedPaper.session,
         user: currentUser.name
@@ -2957,55 +3221,43 @@
     // 7. QR & BARCODE SCANNER + MARKS-ONLY DUPLICATE ALERT
     // =========================================================================
     async function getExamStudentsForCache(examContext) {
-      const marksRows = await fetchAllRows(() =>
+      const marksRowsAll = await fetchAllRows(() =>
         supabaseClient
           .from("Exam_Marks_Sheet")
-          .select("roll_no, student_id, attendance")
+          .select("*")
           .eq("class", examContext.class)
           .eq("section", examContext.section)
           .eq("exam_name", examContext.examName)
           .eq("subject_name", examContext.subject)
       );
 
+      const marksRows = marksRowsAll.filter(r => matchesExamRow(r, examContext));
       const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
-      let studentMap = {};
-
-      for (let i = 0; i < studentIds.length; i += 500) {
-        const chunk = studentIds.slice(i, i + 500);
-        const { data: enrollRows, error } = await supabaseClient
-          .from("Student _Enrollment")
-          .select("studentID, studentName, fatherName, status, photo")
-          .in("studentID", chunk)
-          .eq("status", "Active");
-        if (error) throw error;
-
-        (enrollRows || []).forEach(s => {
-          studentMap[String(s.studentID)] = {
-            name: s.studentName || "",
-            father: s.fatherName || "",
-            photo: resolveBucketUrl(BUCKET_STUDENTS, s.photo)
-          };
-        });
-      }
+      const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
 
       const studentsList = [];
+      const seen = new Set();
       for (const row of marksRows) {
-        const sId = String(row.student_id);
-        const roll = String(row.roll_no);
-        if (studentMap[sId]) {
-          const existing = (row.attendance && String(row.attendance).trim() !== "")
-            ? String(row.attendance).trim()
-            : "";
+        const roll = String(row.roll_no == null ? "" : row.roll_no).trim();
+        if (!roll) continue;
+        const sId = String(row.student_id || "").trim();
+        const enrollObj = activeEnrollMap[sId];
+        if (!enrollObj || !enrollMatchesPaperClassSec(enrollObj, examContext)) continue;
+        if (seen.has(sId || roll)) continue;
+        seen.add(sId || roll);
 
-          studentsList.push({
-            rollNo: roll,
-            studentId: sId,
-            name: studentMap[sId].name,
-            father: studentMap[sId].father,
-            photo: studentMap[sId].photo,
-            currentStatus: existing
-          });
-        }
+        const existing = (row.attendance && String(row.attendance).trim() !== "")
+          ? String(row.attendance).trim()
+          : "";
+
+        studentsList.push({
+          rollNo: roll,
+          studentId: sId,
+          name: enrollObj.name,
+          father: enrollObj.father,
+          photo: enrollObj.photo,
+          currentStatus: existing
+        });
       }
 
       return { success: true, students: studentsList };
@@ -3380,22 +3632,24 @@
       const kp = getKarachiParts();
       const remarksVal = payload.remarks ? String(payload.remarks).trim() : "";
 
-      const { data: markCheck, error: markCheckErr } = await supabaseClient
+      const { data: markCheckAll, error: markCheckErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
-        .select("id, attendance")
+        .select("*")
         .eq("roll_no", payload.rollNo)
         .eq("class", payload.class)
         .eq("section", payload.section)
         .eq("exam_name", payload.examName)
-        .eq("subject_name", payload.subject)
-        .limit(1);
+        .eq("subject_name", payload.subject);
 
       if (markCheckErr) return { success: false, message: markCheckErr.message };
-      if (!markCheck || markCheck.length === 0) {
+
+      const markCheck = (markCheckAll || []).filter(r => matchesExamRow(r, payload));
+      if (markCheck.length === 0) {
         return { success: false, message: "Record not found in Marks Sheet." };
       }
 
-      const existingMarkAttn = markCheck[0].attendance;
+      const targetMarkRow = markCheck[0];
+      const existingMarkAttn = targetMarkRow.attendance;
       if (existingMarkAttn && String(existingMarkAttn).trim() !== "") {
         return {
           success: false,
@@ -3412,7 +3666,7 @@
           saved_by: payload.user,
           remarks: remarksVal
         })
-        .eq("id", markCheck[0].id)
+        .eq("id", targetMarkRow.id)
         .or("attendance.is.null,attendance.eq.")
         .select("id");
 
@@ -3449,6 +3703,8 @@
         class: selectedPaper.class,
         section: selectedPaper.section,
         examName: selectedPaper.examName,
+        examYear: selectedPaper.examYear,
+        examMonth: selectedPaper.examMonth,
         subject: selectedPaper.subject,
         session: selectedPaper.session,
         studentId: currentUser.tempStudentId,
