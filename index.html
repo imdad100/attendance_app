@@ -45,7 +45,7 @@
     #loader {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.22); /* Zero Blur */
+      background: rgba(15, 23, 42, 0.22);
       z-index: 10000;
       display: flex;
       justify-content: center;
@@ -62,7 +62,6 @@
       flex-direction: column;
       align-items: center;
       min-width: 190px;
-      animation: popIn 0.2s ease-out;
     }
     .orbital-spinner {
       position: relative;
@@ -153,11 +152,8 @@
       from { opacity: 0; transform: translate(-50%, -45%) scale(0.94); }
       to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
-    #loader .loader-pill-card {
-      animation: none;
-    }
 
-    /* ================= NEW EXECUTIVE LOGIN SCREEN ================= */
+    /* ================= EXECUTIVE LOGIN SCREEN ================= */
     #loginScreen {
       min-height: 100vh;
       display: flex;
@@ -472,7 +468,6 @@
       background: var(--primary);
       color: #ffffff;
     }
-    /* Smooth CSS Grid Slide */
     .paper-accordion-collapse {
       display: grid;
       grid-template-rows: 0fr;
@@ -561,7 +556,7 @@
     }
     .btn-start-scan:hover { color: #fff; opacity: 0.95; }
 
-    /* ================= ATTRACTIVE SIDE MENU ================= */
+    /* ================= SIDE MENU ================= */
     .offcanvas-modern {
       border-top-right-radius: 28px;
       border-bottom-right-radius: 28px;
@@ -917,7 +912,7 @@
     </div>
   </div>
 
-  <!-- LOGIN SCREEN (LOGO & SCHOOL NAME AT TOP INSIDE CARD) -->
+  <!-- LOGIN SCREEN -->
   <div id="loginScreen">
     <div class="login-card">
       <div class="login-card-hero">
@@ -1032,10 +1027,10 @@
     <div class="scanner-topbar">
       <div class="container d-flex justify-content-between align-items-center p-0" style="max-width: 640px;">
         <div class="d-flex align-items-center gap-2">
-          <i class="fas fa-qrcode fa-lg"></i>
+          <i class="fas fa-barcode fa-lg"></i>
           <div>
-            <h6 class="mb-0 fw-bold">QR Attendance Scanner</h6>
-            <small class="opacity-75" style="font-size:0.7rem;">Scan Student Card QR or Search Manually</small>
+            <h6 class="mb-0 fw-bold">QR &amp; Barcode Scanner</h6>
+            <small class="opacity-75" style="font-size:0.7rem;">Scan Student Card QR / Barcode or Search Manually</small>
           </div>
         </div>
         <button class="btn btn-sm btn-light text-danger fw-bold rounded-pill px-3" onclick="closeScanner()">
@@ -1058,7 +1053,7 @@
         <select id="quickPaperSelect" class="form-select form-select-sm rounded-3 fw-semibold" onchange="onQuickPaperSelected(this.value)"></select>
       </div>
 
-      <!-- Camera QR Scanner Frame -->
+      <!-- Camera QR & Barcode Scanner Frame -->
       <div class="scanner-frame-wrap mb-3">
         <div class="scanner-status-bar">
           <span id="camStatusText"><i class="fas fa-circle text-success me-1"></i> Camera Ready</span>
@@ -1138,7 +1133,7 @@
     </div>
   </div>
 
-  <!-- ATTRACTIVE SIDE MENU -->
+  <!-- SIDE MENU -->
   <div class="offcanvas offcanvas-start offcanvas-modern" tabindex="-1" id="sideMenu">
     <div class="side-hero-header">
       <div class="d-flex justify-content-between align-items-start">
@@ -1205,7 +1200,7 @@
     </div>
   </div>
 
-  <!-- LIST MODAL (WITH STUDENT PHOTOS & REMARKS IN PENDING) -->
+  <!-- LIST MODAL -->
   <div class="modal fade" id="listModal" tabindex="-1">
     <div class="modal-dialog modal-fullscreen-sm-down modal-dialog-scrollable">
       <div class="modal-content">
@@ -1425,6 +1420,7 @@
       return all;
     }
 
+    // Returns map: { [student_id]: { id, ids: [...], status, remarks } } for today
     async function fetchTodaysAttendanceMapForStudents(studentIds) {
       if (!studentIds || studentIds.length === 0) return {};
       const kp = getKarachiParts();
@@ -1443,18 +1439,41 @@
         const chunk = studentIds.slice(i, i + 200);
         const { data, error } = await supabaseClient
           .from("Student_Attendance_Sheet")
-          .select("id, student_id, attn_date, attn_status, timestamp")
+          .select("id, student_id, attn_date, attn_status, timestamp, remarks")
           .in("student_id", chunk)
           .or(orFilter);
         if (error) throw error;
 
         (data || []).forEach(row => {
           if (isTodayAttendanceRow(row, kp)) {
-            existingMap[String(row.student_id)] = row.attn_status || "Marked";
+            const sid = String(row.student_id);
+            if (!existingMap[sid]) {
+              existingMap[sid] = {
+                id: row.id,
+                ids: [row.id],
+                status: row.attn_status || "Marked",
+                remarks: row.remarks || ""
+              };
+            } else {
+              existingMap[sid].ids.push(row.id);
+              existingMap[sid].id = row.id;
+              if (row.remarks) existingMap[sid].remarks = row.remarks;
+            }
           }
         });
       }
       return existingMap;
+    }
+
+    async function updateAttendanceRemarksByIds(rowIds, remarks) {
+      if (!rowIds || rowIds.length === 0) return;
+      const cleanRemarks = String(remarks || "").trim();
+      if (!cleanRemarks) return;
+      const { error } = await supabaseClient
+        .from("Student_Attendance_Sheet")
+        .update({ remarks: cleanRemarks })
+        .in("id", rowIds);
+      if (error) throw error;
     }
 
     async function insertAttendanceLogsSafe(rows) {
@@ -1607,7 +1626,6 @@
           if (row.status !== "Active") {
             return { success: false, message: "Account is currently Inactive." };
           }
-          const startMin = getMinutes(row.from_time);
           const endMin = getMinutes(row.to_time);
 
           return {
@@ -1732,7 +1750,6 @@
       if (fModal) fModal.hide();
 
       try {
-        // 1. Check Employee_Sheet first, then Supervisory_Staff
         const { data: empRows, error: empErr } = await supabaseClient
           .from("Employee_Sheet")
           .select("emp_name, email, password, cnic")
@@ -1766,7 +1783,6 @@
           return;
         }
 
-        // 2. If running inside Google Apps Script, send immediately via Code.gs MailApp!
         if (typeof google !== "undefined" && google.script && google.script.run) {
           google.script.run
             .withSuccessHandler(res => {
@@ -1781,7 +1797,6 @@
           return;
         }
 
-        // 3. Otherwise try Supabase Edge Function ("send-password-email")
         const { data: fnRes, error: fnErr } = await supabaseClient.functions.invoke("send-password-email", {
           body: { to: email, name: name, password: pass, cnic: c }
         });
@@ -1908,7 +1923,6 @@
         const s = data.stats[p.key];
         container.innerHTML += `
           <div id="paper-card-${idx}" class="paper-accordion-card">
-            <!-- Clickable Collapsed Summary Header -->
             <div class="paper-accordion-header" onclick="togglePaperCard(${idx})">
               <div class="flex-grow-1 overflow-hidden">
                 <div class="d-flex flex-wrap align-items-center gap-1 mb-2">
@@ -1926,7 +1940,6 @@
               </div>
             </div>
 
-            <!-- Sliding Detail Body -->
             <div class="paper-accordion-collapse">
               <div class="paper-accordion-inner">
                 <div class="paper-accordion-body">
@@ -2046,7 +2059,9 @@
     }
 
     // =========================================================================
-    // 6. STUDENT LIST (WITH PHOTOS & PENDING REMARKS) + STRICT DUPLICATE CHECK
+    // 6. STUDENT LIST (WITH PHOTOS & PENDING REMARKS)
+    //    - Alert/Block ONLY from Exam_Marks_Sheet
+    //    - Student_Attendance_Sheet: Insert only if not marked today; update remarks in both
     // =========================================================================
     async function getStudentListFromSupabase(status, examContext) {
       const marksRows = await fetchAllRows(() =>
@@ -2214,6 +2229,7 @@
           studentId: r.id,
           status: finalStatus,
           remarks: finalRemark,
+          typedRemark: typedRemark,
           class: selectedPaper.class,
           section: selectedPaper.section,
           examName: selectedPaper.examName,
@@ -2231,7 +2247,7 @@
           const modalInst = bootstrap.Modal.getInstance(document.getElementById("listModal"));
           if (modalInst) modalInst.hide();
           if (res.skipped > 0) {
-            showPopup(`Saved: ${res.updated} | Blocked Duplicates (Already Marked Today): ${res.skipped}`, "info");
+            showPopup(`Saved in Marks Sheet: ${res.updated} | Already Marked in Marks Sheet: ${res.skipped}`, "info");
           } else {
             showPopup("Batch Attendance Saved!", "success");
           }
@@ -2250,7 +2266,7 @@
       const kp = getKarachiParts();
       const first = payloads[0];
 
-      // 1. Live Check Exam_Marks_Sheet
+      // 1. Live Check Exam_Marks_Sheet ONLY for duplicate alert/skip
       const { data: marksRows, error: fetchErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
         .select("id, roll_no, student_id, attendance")
@@ -2266,57 +2282,78 @@
         markInfoByRoll[String(r.roll_no)] = { id: r.id, attendance: r.attendance };
       });
 
-      // 2. Live Check Student_Attendance_Sheet for Today's Date (other software guard)
+      // 2. Check Student_Attendance_Sheet for Today's Date
+      // (Only to know whether to insert new attendance or just update remarks)
       const allStudentIds = payloads.map(p => Number(p.studentId) || p.studentId);
       const todayAttnMap = await fetchTodaysAttendanceMapForStudents(allStudentIds);
 
-      const groupedIds = { Present: [], Absent: [], Late: [] };
+      const groupedMarksUpdates = {};
       const logsToInsert = [];
+      const existingRemarksUpdates = [];
       let skipped = 0;
+      let marksUpdatedCount = 0;
 
       payloads.forEach(p => {
         const markRow = markInfoByRoll[String(p.rollNo)];
         const alreadyInMarks = markRow && markRow.attendance && String(markRow.attendance).trim() !== "";
-        const alreadyInDaily = Boolean(todayAttnMap[String(p.studentId)]);
 
-        if (!markRow || alreadyInMarks || alreadyInDaily) {
+        if (!markRow || alreadyInMarks) {
           skipped++;
           return;
         }
 
-        if (!groupedIds[p.status]) groupedIds[p.status] = [];
-        groupedIds[p.status].push(markRow.id);
-        logsToInsert.push({
-          student_id: Number(p.studentId) || p.studentId,
-          attn_date: kp.mdy,
-          attn_status: p.status,
-          arrival_time: kp.time12,
-          depart_time: "",
-          session: p.session || "",
-          saveby: p.user || "",
-          timestamp: kp.timeStamp,
-          remarks: p.remarks || ""
-        });
+        const remarksVal = p.remarks ? String(p.remarks).trim() : "";
+        const groupKey = `${p.status}|||${remarksVal}`;
+        if (!groupedMarksUpdates[groupKey]) {
+          groupedMarksUpdates[groupKey] = { status: p.status, remarks: remarksVal, ids: [] };
+        }
+        groupedMarksUpdates[groupKey].ids.push(markRow.id);
+        marksUpdatedCount++;
+
+        const existingToday = todayAttnMap[String(p.studentId)];
+        if (!existingToday) {
+          // Not marked in Student_Attendance_Sheet today -> insert both attendance & remarks
+          logsToInsert.push({
+            student_id: Number(p.studentId) || p.studentId,
+            attn_date: kp.mdy,
+            attn_status: p.status,
+            arrival_time: kp.time12,
+            depart_time: "",
+            session: p.session || "",
+            saveby: p.user || "",
+            timestamp: kp.timeStamp,
+            remarks: remarksVal
+          });
+        } else {
+          // Already marked in Student_Attendance_Sheet today -> do NOT re-mark attendance, only update remarks
+          const remarkToSync = (p.typedRemark && p.typedRemark.trim() !== "")
+            ? p.typedRemark.trim()
+            : (!existingToday.remarks ? remarksVal : "");
+          if (remarkToSync !== "") {
+            existingRemarksUpdates.push({ ids: existingToday.ids, remarks: remarkToSync });
+          }
+        }
       });
 
-      if (logsToInsert.length === 0) {
+      if (marksUpdatedCount === 0) {
         return {
           success: false,
-          message: "Duplicate Blocked! Attendance for today is already marked in Marks/Attendance sheet."
+          message: "Duplicate Blocked! Attendance is already marked in Marks Sheet."
         };
       }
 
-      for (const statusKey of Object.keys(groupedIds)) {
-        const ids = groupedIds[statusKey];
-        if (ids.length === 0) continue;
-        for (let i = 0; i < ids.length; i += 200) {
-          const chunk = ids.slice(i, i + 200);
+      // 3. Update Exam_Marks_Sheet (attendance + remarks)
+      for (const key of Object.keys(groupedMarksUpdates)) {
+        const grp = groupedMarksUpdates[key];
+        for (let i = 0; i < grp.ids.length; i += 200) {
+          const chunk = grp.ids.slice(i, i + 200);
           const { error: updErr } = await supabaseClient
             .from("Exam_Marks_Sheet")
             .update({
-              attendance: statusKey,
+              attendance: grp.status,
               attn_date_time: kp.timeStamp,
-              saved_by: first.user
+              saved_by: first.user,
+              remarks: grp.remarks
             })
             .in("id", chunk)
             .or("attendance.is.null,attendance.eq.");
@@ -2324,8 +2361,19 @@
         }
       }
 
-      await insertAttendanceLogsSafe(logsToInsert);
-      return { success: true, updated: logsToInsert.length, skipped: skipped };
+      // 4. Insert into Student_Attendance_Sheet only for students NOT already marked today
+      if (logsToInsert.length > 0) {
+        await insertAttendanceLogsSafe(logsToInsert);
+      }
+
+      // 5. Update remarks in Student_Attendance_Sheet for students already marked today
+      if (existingRemarksUpdates.length > 0) {
+        await Promise.all(
+          existingRemarksUpdates.map(item => updateAttendanceRemarksByIds(item.ids, item.remarks))
+        );
+      }
+
+      return { success: true, updated: marksUpdatedCount, skipped: skipped };
     }
 
     function openMarkModal(id, roll, name, status) {
@@ -2343,7 +2391,7 @@
     }
 
     async function submitManualMark() {
-      const reason = document.getElementById("markReason").value;
+      const reason = document.getElementById("markReason").value.trim();
       const payload = {
         rollNo: tempMarkData.roll,
         studentId: tempMarkData.id,
@@ -2376,7 +2424,7 @@
     }
 
     // =========================================================================
-    // 7. QR SCANNER & REAL-TIME DUPLICATE-SAFE ATTENDANCE
+    // 7. QR & BARCODE SCANNER + MARKS-ONLY DUPLICATE ALERT
     // =========================================================================
     async function getExamStudentsForCache(examContext) {
       const marksRows = await fetchAllRows(() =>
@@ -2410,16 +2458,15 @@
         });
       }
 
-      const todayAttnMap = await fetchTodaysAttendanceMapForStudents(studentIds);
-
       const studentsList = [];
       for (const row of marksRows) {
         const sId = String(row.student_id);
         const roll = String(row.roll_no);
         if (studentMap[sId]) {
+          // Alert / Already Marked status comes ONLY from Exam_Marks_Sheet
           const existing = (row.attendance && String(row.attendance).trim() !== "")
-            ? row.attendance
-            : (todayAttnMap[sId] || "");
+            ? String(row.attendance).trim()
+            : "";
 
           studentsList.push({
             rollNo: roll,
@@ -2535,28 +2582,63 @@
       isScannerRunning = false;
     }
 
+    function getSupportedScannerFormats() {
+      if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
+      const formatNames = [
+        "QR_CODE",
+        "CODE_128",
+        "CODE_39",
+        "CODE_93",
+        "CODABAR",
+        "EAN_13",
+        "EAN_8",
+        "UPC_A",
+        "UPC_E",
+        "ITF",
+        "DATA_MATRIX",
+        "PDF_417",
+        "AZTEC"
+      ];
+      const list = [];
+      formatNames.forEach(name => {
+        if (Html5QrcodeSupportedFormats[name] !== undefined) {
+          list.push(Html5QrcodeSupportedFormats[name]);
+        }
+      });
+      return list.length > 0 ? list : undefined;
+    }
+
     async function startQrCamera() {
       await stopQrCamera();
       const statusEl = document.getElementById("camStatusText");
       statusEl.innerHTML = `<i class="fas fa-circle text-warning me-1"></i> Starting Camera...`;
 
-      html5QrCode = new Html5Qrcode("reader");
+      const formatsToSupport = getSupportedScannerFormats();
+      html5QrCode = new Html5Qrcode("reader", {
+        formatsToSupport: formatsToSupport,
+        experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+        verbose: false
+      });
+
       const config = {
-        fps: 12,
-        qrbox: { width: 230, height: 230 },
-        aspectRatio: 1.333334
+        fps: 15,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const width = Math.max(200, Math.min(340, Math.floor(viewfinderWidth * 0.85)));
+          const height = Math.max(140, Math.min(240, Math.floor(viewfinderHeight * 0.65)));
+          return { width, height };
+        }
       };
 
       try {
         await html5QrCode.start({ facingMode: currentFacingMode }, config, onScanSuccess);
         isScannerRunning = true;
-        statusEl.innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan QR`;
+        statusEl.innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan QR / Barcode`;
       } catch (err) {
         try {
           currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
           await html5QrCode.start({ facingMode: currentFacingMode }, config, onScanSuccess);
           isScannerRunning = true;
-          statusEl.innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan QR`;
+          statusEl.innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan QR / Barcode`;
         } catch (err2) {
           isScannerRunning = false;
           statusEl.innerHTML = `<i class="fas fa-exclamation-triangle text-danger me-1"></i> Camera Unavailable (Use Manual Search)`;
@@ -2578,61 +2660,129 @@
     function resumeCameraScan() {
       scanLock = false;
       document.getElementById("studentCard").classList.add("hidden");
-      document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Ready for Next QR`;
+      document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Ready for Next QR / Barcode`;
     }
 
     function parseQrPayload(decodedText) {
       const raw = String(decodedText || "").trim();
-      if (!raw) return { roll: "", id: "", raw: "" };
+      if (!raw) return { roll: "", id: "", raw: "", explicitType: null };
 
+      // 1. JSON payload
       if (raw.startsWith("{") && raw.endsWith("}")) {
         try {
           const obj = JSON.parse(raw);
-          return {
-            roll: String(obj.rollNo || obj.roll_no || obj.roll || "").trim(),
-            id: String(obj.studentId || obj.student_id || obj.studentID || obj.id || "").trim(),
-            raw
-          };
+          const roll = String(obj.rollNo ?? obj.roll_no ?? obj.roll ?? "").trim();
+          const id = String(obj.studentId ?? obj.student_id ?? obj.studentID ?? obj.stu_id ?? obj.sid ?? obj.id ?? "").trim();
+          let explicitType = null;
+          if (id && !roll) explicitType = "id";
+          else if (roll && !id) explicitType = "roll";
+          else if (id && roll) explicitType = "both";
+          return { roll, id, raw, explicitType };
         } catch (e) {}
       }
 
-      const rollMatch = raw.match(/roll(?:\s*no)?\s*[:=\-]\s*(\w+)/i);
-      const idMatch = raw.match(/(?:student\s*)?id\s*[:=\-]\s*(\w+)/i);
+      // 2. URL payload
+      if (/^https?:\/\//i.test(raw) || raw.includes("?")) {
+        try {
+          const urlObj = new URL(raw.startsWith("http") ? raw : "https://dummy.local/" + raw.replace(/^\/+/, ""));
+          const params = urlObj.searchParams;
+          const id = String(
+            params.get("studentId") || params.get("student_id") || params.get("studentID") ||
+            params.get("stuId") || params.get("sid") || params.get("id") || ""
+          ).trim();
+          const roll = String(
+            params.get("rollNo") || params.get("roll_no") || params.get("roll") || ""
+          ).trim();
+          if (id || roll) {
+            return {
+              roll,
+              id,
+              raw,
+              explicitType: id && !roll ? "id" : (roll && !id ? "roll" : "both")
+            };
+          }
+        } catch (e) {}
+      }
+
+      // 3. Key-value / multi-line card payload
+      const rollMatch = raw.match(/(?:roll(?:\s*no|\s*number|\s*#)?)\s*[:=\-#]?\s*([A-Za-z0-9\-]+)/i);
+      const idMatch = raw.match(/(?:(?:student|std|stu)\s*id|student_id|sid|reg(?:\s*no)?|id)\s*[:=\-#]?\s*([A-Za-z0-9\-]+)/i);
       if (rollMatch || idMatch) {
+        const roll = rollMatch ? rollMatch[1].trim() : "";
+        const id = idMatch ? idMatch[1].trim() : "";
         return {
-          roll: rollMatch ? rollMatch[1].trim() : "",
-          id: idMatch ? idMatch[1].trim() : "",
-          raw
+          roll,
+          id,
+          raw,
+          explicitType: id && !roll ? "id" : (roll && !id ? "roll" : "both")
         };
       }
 
-      return { roll: raw, id: raw, raw };
+      // 4. Plain Barcode / QR string
+      return { roll: raw, id: raw, raw, explicitType: null };
     }
 
-    function onScanSuccess(decodedText) {
+    function findStudentByIdCandidate(candidate) {
+      if (!candidate) return null;
+      const c = String(candidate).trim();
+      const cNoZero = c.replace(/^0+(?=\d)/, "");
+      const cStripped = c.replace(/^(?:STU|STD|SID|ID)[\-_: ]*/i, "").trim();
+      const cStrippedNoZero = cStripped.replace(/^0+(?=\d)/, "");
+
+      return cachedStudents.find(s => {
+        const sid = String(s.studentId || "").trim();
+        const sidNoZero = sid.replace(/^0+(?=\d)/, "");
+        return sid === c || sidNoZero === cNoZero || sid === cStripped || sidNoZero === cStrippedNoZero;
+      }) || null;
+    }
+
+    function findStudentByRollCandidate(candidate) {
+      if (!candidate) return null;
+      const c = String(candidate).trim();
+      const cNoZero = c.replace(/^0+(?=\d)/, "");
+      return cachedStudents.find(s => {
+        const r = String(s.rollNo || "").trim();
+        const rNoZero = r.replace(/^0+(?=\d)/, "");
+        return r === c || rNoZero === cNoZero;
+      }) || null;
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
       if (scanLock) return;
       scanLock = true;
       playBeep();
 
       const parsed = parseQrPayload(decodedText);
       const preferId = document.getElementById("modeID").checked;
+      const fmtName = decodedResult && decodedResult.result && decodedResult.result.format
+        ? String(decodedResult.result.format.formatName || "")
+        : "";
+      const is1DBarcode = fmtName && fmtName !== "QR_CODE" && fmtName !== "AZTEC" && fmtName !== "DATA_MATRIX";
+
       let student = null;
 
-      if (preferId && parsed.id) {
-        student = cachedStudents.find(s => String(s.studentId) === String(parsed.id));
-      }
-      if (!student && parsed.roll) {
-        student = cachedStudents.find(s => String(s.rollNo) === String(parsed.roll));
-      }
-      if (!student && parsed.id) {
-        student = cachedStudents.find(s => String(s.studentId) === String(parsed.id));
+      if (parsed.explicitType === "id") {
+        student = findStudentByIdCandidate(parsed.id);
+      } else if (parsed.explicitType === "roll") {
+        student = findStudentByRollCandidate(parsed.roll);
+      } else if (parsed.explicitType === "both") {
+        student = preferId
+          ? (findStudentByIdCandidate(parsed.id) || findStudentByRollCandidate(parsed.roll))
+          : (findStudentByRollCandidate(parsed.roll) || findStudentByIdCandidate(parsed.id));
+      } else {
+        if (preferId || is1DBarcode) {
+          student = findStudentByIdCandidate(parsed.id) || findStudentByRollCandidate(parsed.roll);
+        } else {
+          student = findStudentByRollCandidate(parsed.roll) || findStudentByIdCandidate(parsed.id);
+        }
       }
 
       if (student) {
-        document.getElementById("camStatusText").innerHTML = `<i class="fas fa-check-circle text-info me-1"></i> Scanned: Roll ${escapeHtml(student.rollNo)}`;
+        document.getElementById("camStatusText").innerHTML =
+          `<i class="fas fa-check-circle text-info me-1"></i> Scanned: Roll ${escapeHtml(student.rollNo)} | ID ${escapeHtml(student.studentId)}`;
         renderStudent(student);
       } else {
-        showPopup(`No student found for QR: ${parsed.raw}`, "error");
+        showPopup(`No student found for scanned code: ${parsed.raw}`, "error");
         scanLock = false;
       }
     }
@@ -2650,12 +2800,9 @@
     }
 
     function performLocalSearch(val, type) {
-      let student = null;
-      if (type === "roll") {
-        student = cachedStudents.find(s => String(s.rollNo) === String(val).trim());
-      } else {
-        student = cachedStudents.find(s => String(s.studentId) === String(val).trim());
-      }
+      const student = type === "roll"
+        ? findStudentByRollCandidate(val)
+        : findStudentByIdCandidate(val);
 
       if (student) {
         renderStudent(student);
@@ -2704,7 +2851,7 @@
 
       const statusBadge = document.getElementById("stuCurrentStatus");
       if (d.currentStatus) {
-        statusBadge.innerText = "Already Marked: " + d.currentStatus;
+        statusBadge.innerText = "Already Marked in Marks Sheet: " + d.currentStatus;
         statusBadge.classList.remove("hidden");
       } else {
         statusBadge.classList.add("hidden");
@@ -2716,8 +2863,9 @@
 
     async function saveAttendanceStrict(payload) {
       const kp = getKarachiParts();
+      const remarksVal = payload.remarks ? String(payload.remarks).trim() : "";
 
-      // 1. LIVE CHECK IN EXAM_MARKS_SHEET (prevent overwrite if marked by another software)
+      // 1. LIVE CHECK ONLY IN EXAM_MARKS_SHEET
       const { data: markCheck, error: markCheckErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
         .select("id, attendance")
@@ -2742,24 +2890,14 @@
         };
       }
 
-      // 2. LIVE CHECK IN STUDENT_ATTENDANCE_SHEET FOR TODAY'S DATE
-      const todayAttnMap = await fetchTodaysAttendanceMapForStudents([Number(payload.studentId) || payload.studentId]);
-      const existingToday = todayAttnMap[String(payload.studentId)];
-      if (existingToday) {
-        return {
-          success: false,
-          alreadyStatus: existingToday,
-          message: `Duplicate Blocked! Today's attendance is already recorded in Attendance Sheet as: ${existingToday}`
-        };
-      }
-
-      // 3. ATOMIC UPDATE WITH EMPTY ATTENDANCE GUARD
+      // 2. ATOMIC UPDATE IN EXAM_MARKS_SHEET (attendance + remarks)
       const { data: updatedRows, error: updErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
         .update({
           attendance: payload.status,
           attn_date_time: kp.timeStamp,
-          saved_by: payload.user
+          saved_by: payload.user,
+          remarks: remarksVal
         })
         .eq("id", markCheck[0].id)
         .or("attendance.is.null,attendance.eq.")
@@ -2767,21 +2905,30 @@
 
       if (updErr) return { success: false, message: updErr.message };
       if (!updatedRows || updatedRows.length === 0) {
-        return { success: false, message: "Duplicate Blocked! Attendance was just marked by another user/software." };
+        return { success: false, message: "Duplicate Blocked! Attendance was just marked in Marks Sheet." };
       }
 
-      // 4. INSERT LOG INTO STUDENT_ATTENDANCE_SHEET
-      await insertAttendanceLogsSafe([{
-        student_id: Number(payload.studentId) || payload.studentId,
-        attn_date: kp.mdy,
-        attn_status: payload.status,
-        arrival_time: kp.time12,
-        depart_time: "",
-        session: payload.session || "",
-        saveby: payload.user || "",
-        timestamp: kp.timeStamp,
-        remarks: payload.remarks || ""
-      }]);
+      // 3. CHECK STUDENT_ATTENDANCE_SHEET FOR TODAY:
+      // - If NOT marked today -> insert attendance & remarks
+      // - If ALREADY marked today -> do NOT re-mark attendance, only update remarks if provided
+      const todayAttnMap = await fetchTodaysAttendanceMapForStudents([Number(payload.studentId) || payload.studentId]);
+      const existingToday = todayAttnMap[String(payload.studentId)];
+
+      if (!existingToday) {
+        await insertAttendanceLogsSafe([{
+          student_id: Number(payload.studentId) || payload.studentId,
+          attn_date: kp.mdy,
+          attn_status: payload.status,
+          arrival_time: kp.time12,
+          depart_time: "",
+          session: payload.session || "",
+          saveby: payload.user || "",
+          timestamp: kp.timeStamp,
+          remarks: remarksVal
+        }]);
+      } else if (remarksVal !== "") {
+        await updateAttendanceRemarksByIds(existingToday.ids, remarksVal);
+      }
 
       return { success: true };
     }
@@ -2802,7 +2949,7 @@
 
       const localStu = cachedStudents.find(s => String(s.studentId) === String(payload.studentId));
       if (localStu && localStu.currentStatus && localStu.currentStatus !== "") {
-        showPopup("Duplicate Blocked! Student is already marked as " + localStu.currentStatus, "error");
+        showPopup("Duplicate Blocked! Student is already marked in Marks Sheet as " + localStu.currentStatus, "error");
         scanLock = false;
         return;
       }
@@ -2822,13 +2969,13 @@
           document.getElementById("studentCard").classList.add("hidden");
           document.getElementById("manualRollNo").value = "";
           document.getElementById("manualStudentId").value = "";
-          document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan Next QR`;
+          document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan Next QR / Barcode`;
           scanLock = false;
         } else {
           if (res.alreadyStatus && localStu) {
             localStu.currentStatus = res.alreadyStatus;
             const statusBadge = document.getElementById("stuCurrentStatus");
-            statusBadge.innerText = "Already Marked: " + res.alreadyStatus;
+            statusBadge.innerText = "Already Marked in Marks Sheet: " + res.alreadyStatus;
             statusBadge.classList.remove("hidden");
           }
           showPopup(res.message, "error");
