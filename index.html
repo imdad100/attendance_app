@@ -1511,15 +1511,12 @@
       return (assignedList || []).some(item => {
         const a = normStr(item);
         if (!a) return false;
-        // Exact Class - Section match
         if (a === fullDash || a === fullParen || a === fullCompact) return true;
-        // Backward compatibility: if only Class name was saved without section
         if (!a.includes(" - ") && !a.includes("(") && !a.includes("-") && a === clsLower) return true;
         return false;
       });
     }
 
-    // Strict exam matcher: checks exam_name, class, section, subject_name + session, exam_year, exam_month (when present)
     function matchesExamRow(marksRow, paper) {
       if (normStr(marksRow.exam_name) !== normStr(paper.examName)) return false;
       if (normStr(marksRow.class) !== normStr(paper.class)) return false;
@@ -1543,7 +1540,6 @@
       return true;
     }
 
-    // Fetch active students map and optionally verify class/section if present on enrollment record
     async function fetchActiveEnrollmentMap(studentIds) {
       const map = {};
       if (!studentIds || studentIds.length === 0) return map;
@@ -1551,35 +1547,20 @@
         const chunk = studentIds.slice(i, i + 500);
         const { data: enrollRows, error } = await supabaseClient
           .from("Student _Enrollment")
-          .select("*")
+          .select("studentID, studentName, fatherName, status, photo")
           .in("studentID", chunk)
           .eq("status", "Active");
         if (error) throw error;
 
         (enrollRows || []).forEach(e => {
-          const eClass = e.class !== undefined ? e.class : (e.className !== undefined ? e.className : e.admissionClass);
-          const eSec = e.section !== undefined ? e.section : e.sectionName;
           map[String(e.studentID)] = {
             name: e.studentName || "",
             father: e.fatherName || "",
-            photo: resolveBucketUrl(BUCKET_STUDENTS, e.photo),
-            className: eClass != null ? String(eClass).trim() : "",
-            sectionName: eSec != null ? String(eSec).trim() : ""
+            photo: resolveBucketUrl(BUCKET_STUDENTS, e.photo)
           };
         });
       }
       return map;
-    }
-
-    function enrollMatchesPaperClassSec(enrollObj, paper) {
-      if (!enrollObj) return false;
-      if (enrollObj.className && paper.class && normStr(enrollObj.className) !== normStr(paper.class)) {
-        return false;
-      }
-      if (enrollObj.sectionName && paper.section && normStr(enrollObj.sectionName) !== normStr(paper.section)) {
-        return false;
-      }
-      return true;
     }
 
     function getKarachiParts(dateObj = new Date()) {
@@ -2306,7 +2287,7 @@
       }
 
       const examData = await fetchAllRows(() =>
-        supabaseClient.from("Exam_Date_Sheet").select("*")
+        supabaseClient.from("Exam_Date_Sheet").select("*").order("id", { ascending: true })
       );
 
       let papers = [];
@@ -2338,7 +2319,6 @@
         }
       }
 
-      // Sort cleanly by Class Rank -> Section -> Subject
       papers.sort((a, b) => {
         const rA = getClassRankVal(a.class);
         const rB = getClassRankVal(b.class);
@@ -2355,8 +2335,9 @@
       });
 
       if (papers.length > 0) {
-        const examNames = [...new Set(papers.map(p => p.examName))];
-        const classes = [...new Set(papers.map(p => p.class))];
+        const examNames = [...new Set(papers.map(p => p.examName).filter(Boolean))];
+        const classes = [...new Set(papers.map(p => p.class).filter(Boolean))];
+        const sections = [...new Set(papers.map(p => p.section).filter(Boolean))];
 
         const [marksData, sheetsRes] = await Promise.all([
           fetchAllRows(() =>
@@ -2365,6 +2346,8 @@
               .select("*")
               .in("exam_name", examNames)
               .in("class", classes)
+              .in("section", sections)
+              .order("id", { ascending: true })
           ),
           supabaseClient
             .from("Exam_Paper_Sheets_Log")
@@ -2373,22 +2356,18 @@
             .in("class", classes)
         ]);
 
-        // Fetch Active students from Student _Enrollment for all student_ids appearing in marksData
         const allStudentIds = [...new Set(marksData.map(r => r.student_id).filter(Boolean))];
         const activeEnrollMap = await fetchActiveEnrollmentMap(allStudentIds);
 
         for (const row of marksData) {
           const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
-          if (!rollStr) continue; // Only students whose roll number is issued for this exam
+          if (!rollStr) continue;
 
           const sid = String(row.student_id || "").trim();
-          const enrollObj = activeEnrollMap[sid];
-          if (!enrollObj) continue; // Must be Active in Student _Enrollment
+          if (!activeEnrollMap[sid]) continue;
 
           const matchPaper = papers.find(p => matchesExamRow(row, p));
           if (!matchPaper) continue;
-
-          if (!enrollMatchesPaperClassSec(enrollObj, matchPaper)) continue;
 
           const dedupKey = sid || rollStr;
           if (stats[matchPaper.key].seenStudents.has(dedupKey)) continue;
@@ -2463,7 +2442,6 @@
         return;
       }
 
-      // Build Class-Section filter bar
       const csGroups = [...new Set(todaysPapers.map(p => p.classSectionKey))];
       if (activeClassSectionFilter !== "ALL" && !csGroups.includes(activeClassSectionFilter)) {
         activeClassSectionFilter = "ALL";
@@ -2604,6 +2582,7 @@
             .eq("section", p.section)
             .eq("exam_name", p.examName)
             .eq("subject_name", p.subject)
+            .order("id", { ascending: true })
         );
         const marksRows = marksRowsAll.filter(r => matchesExamRow(r, p));
 
@@ -2616,8 +2595,7 @@
           const rollStr = String(r.roll_no == null ? "" : r.roll_no).trim();
           if (!rollStr) return;
           const sid = String(r.student_id || "").trim();
-          const enrollObj = activeEnrollMap[sid];
-          if (!enrollObj || !enrollMatchesPaperClassSec(enrollObj, p)) return;
+          if (!activeEnrollMap[sid]) return;
           if (seen.has(sid || rollStr)) return;
           seen.add(sid || rollStr);
 
@@ -2770,7 +2748,7 @@
       document.getElementById("sheetBody").innerHTML = `<tr><td colspan="5" class="p-3 text-center"><div class="spinner-border text-success spinner-border-sm"></div></td></tr>`;
       try {
         const examData = await fetchAllRows(() =>
-          supabaseClient.from("Exam_Date_Sheet").select("*")
+          supabaseClient.from("Exam_Date_Sheet").select("*").order("id", { ascending: true })
         );
         const schedule = examData
           .filter(r => normalizeDateToYMD(r.paper_date) === dateStr)
@@ -2787,8 +2765,9 @@
           }));
 
         if (schedule.length > 0) {
-          const examNames = [...new Set(schedule.map(s => s.examName))];
-          const classes = [...new Set(schedule.map(s => s.class))];
+          const examNames = [...new Set(schedule.map(s => s.examName).filter(Boolean))];
+          const classes = [...new Set(schedule.map(s => s.class).filter(Boolean))];
+          const sections = [...new Set(schedule.map(s => s.section).filter(Boolean))];
 
           const marksData = await fetchAllRows(() =>
             supabaseClient
@@ -2796,6 +2775,8 @@
               .select("*")
               .in("exam_name", examNames)
               .in("class", classes)
+              .in("section", sections)
+              .order("id", { ascending: true })
           );
 
           const stuIds = [...new Set(marksData.map(r => r.student_id).filter(Boolean))];
@@ -2806,12 +2787,10 @@
             const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
             if (!rollStr) return;
             const sid = String(row.student_id || "").trim();
-            const enrollObj = activeEnrollMap[sid];
-            if (!enrollObj) return;
+            if (!activeEnrollMap[sid]) return;
 
             schedule.forEach((p, idx) => {
               if (!matchesExamRow(row, p)) return;
-              if (!enrollMatchesPaperClassSec(enrollObj, p)) return;
               const dk = sid || rollStr;
               if (seenPerPaper[idx].has(dk)) return;
               seenPerPaper[idx].add(dk);
@@ -2875,6 +2854,7 @@
           .eq("section", examContext.section)
           .eq("exam_name", examContext.examName)
           .eq("subject_name", examContext.subject)
+          .order("id", { ascending: true })
       );
 
       const marksRows = marksRowsAll.filter(r => matchesExamRow(r, examContext));
@@ -2898,7 +2878,7 @@
         const sid = String(r.student_id || "").trim();
         const rollStr = String(r.roll_no || "").trim();
         const enrollObj = activeEnrollMap[sid];
-        if (enrollObj && enrollMatchesPaperClassSec(enrollObj, examContext)) {
+        if (enrollObj) {
           if (seen.has(sid || rollStr)) return;
           seen.add(sid || rollStr);
           list.push({
@@ -3070,7 +3050,8 @@
         .eq("class", first.class)
         .eq("section", first.section)
         .eq("exam_name", first.examName)
-        .eq("subject_name", first.subject);
+        .eq("subject_name", first.subject)
+        .order("id", { ascending: true });
 
       if (fetchErr) return { success: false, message: fetchErr.message };
 
@@ -3229,6 +3210,7 @@
           .eq("section", examContext.section)
           .eq("exam_name", examContext.examName)
           .eq("subject_name", examContext.subject)
+          .order("id", { ascending: true })
       );
 
       const marksRows = marksRowsAll.filter(r => matchesExamRow(r, examContext));
@@ -3242,7 +3224,7 @@
         if (!roll) continue;
         const sId = String(row.student_id || "").trim();
         const enrollObj = activeEnrollMap[sId];
-        if (!enrollObj || !enrollMatchesPaperClassSec(enrollObj, examContext)) continue;
+        if (!enrollObj) continue;
         if (seen.has(sId || roll)) continue;
         seen.add(sId || roll);
 
@@ -3639,7 +3621,8 @@
         .eq("class", payload.class)
         .eq("section", payload.section)
         .eq("exam_name", payload.examName)
-        .eq("subject_name", payload.subject);
+        .eq("subject_name", payload.subject)
+        .order("id", { ascending: true });
 
       if (markCheckErr) return { success: false, message: markCheckErr.message };
 
