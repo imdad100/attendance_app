@@ -153,6 +153,19 @@
       to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
 
+    /* ================= TIME LOCK POPUP ================= */
+    #timeLockModal { z-index: 12000; }
+    .time-lock-info-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .time-lock-info-box.early-box {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
     /* ================= EXECUTIVE LOGIN SCREEN ================= */
     #loginScreen {
       min-height: 100vh;
@@ -439,6 +452,15 @@
       font-size: 0.69rem;
       font-weight: 800;
     }
+    .sheets-done-badge {
+      background: #dbeafe;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 50px;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
     .paper-class-title {
       font-size: 1.08rem;
       font-weight: 800;
@@ -556,6 +578,18 @@
     }
     .btn-start-scan:hover { color: #fff; opacity: 0.95; }
 
+    .btn-sheets-entry {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.22);
+    }
+    .btn-sheets-entry:hover { color: #fff; opacity: 0.95; }
+
     /* ================= SIDE MENU ================= */
     .offcanvas-modern {
       border-top-right-radius: 28px;
@@ -572,13 +606,32 @@
     }
     .side-user-box {
       margin-top: 14px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
       padding: 10px 12px;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
+    }
+    .side-user-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 2px solid rgba(209, 250, 229, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+    .side-user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .side-menu-list {
       padding: 14px 12px;
@@ -802,6 +855,14 @@
       width: 145px;
       cursor: pointer;
     }
+
+    .readonly-chip-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
   </style>
 </head>
 <body>
@@ -829,6 +890,117 @@
       <i id="alertIcon" class="fas fa-info-circle fa-3x text-success mb-3"></i>
       <p id="alertMsg" class="small fw-bold text-dark mb-0"></p>
       <button class="btn btn-primary-modern btn-sm w-100 mt-3 py-2" onclick="closePopup()">OK</button>
+    </div>
+  </div>
+
+  <!-- TIME EXPIRED / LOCK MODAL (MAIN MENU POPUP) -->
+  <div class="modal fade" id="timeLockModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div id="timeLockHeader" class="modal-header text-white py-3" style="background: linear-gradient(135deg, #dc2626, #991b1b);">
+          <h6 class="modal-title fw-bold mb-0"><i class="fas fa-clock me-2"></i><span id="timeLockTitle">Access Time Expired</span></h6>
+        </div>
+        <div class="modal-body p-4 text-center">
+          <i id="timeLockIcon" class="fas fa-hourglass-end fa-3x text-danger mb-3"></i>
+          <h6 id="timeLockHeading" class="fw-bold text-dark mb-2">Today's Time Has Ended</h6>
+          <p id="timeLockBodyText" class="small text-muted mb-3">
+            Your allowed duty time has expired for today. Please wait until the next scheduled date.
+          </p>
+
+          <div id="timeLockInfoBox" class="time-lock-info-box text-start mb-4">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted fw-semibold">Next Available Date:</span>
+              <span id="tlNextDate" class="fw-bold text-dark">--</span>
+            </div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted fw-semibold">Opening Time (From):</span>
+              <span id="tlFromTime" class="fw-bold text-success">--</span>
+            </div>
+            <div class="d-flex justify-content-between small">
+              <span class="text-muted fw-semibold">Closing Time (To):</span>
+              <span id="tlToTime" class="fw-bold text-danger">--</span>
+            </div>
+            <div id="tlCountdownWrap" class="mt-2 pt-2 border-top text-center hidden">
+              <small class="text-muted d-block">Opens In:</small>
+              <span id="tlCountdown" class="fw-bold text-warning fs-6">--:--:--</span>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-danger w-100 fw-bold rounded-4 py-2" onclick="performLogout()">
+            <i class="fas fa-power-off me-2"></i>Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAPER SHEETS & ABSENTEE ENTRY MODAL -->
+  <div class="modal fade" id="sheetsEntryModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header text-white py-3" style="background: linear-gradient(135deg, #0284c7, #0369a1);">
+          <h6 class="modal-title fw-bold mb-0"><i class="fas fa-file-signature me-2"></i>Paper Sheets &amp; Absentee Entry</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-3">
+          <div class="readonly-chip-box mb-3">
+            <div class="row g-2 small">
+              <div class="col-6">
+                <span class="text-muted d-block" style="font-size:0.7rem;">Class &amp; Section</span>
+                <b id="seClassSec" class="text-dark"></b>
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block" style="font-size:0.7rem;">Exam Name</span>
+                <b id="seExamName" class="text-dark"></b>
+              </div>
+              <div class="col-12">
+                <span class="text-muted d-block" style="font-size:0.7rem;">Subject Name</span>
+                <b id="seSubject" class="text-primary"></b>
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block" style="font-size:0.7rem;">Paper Date</span>
+                <b id="sePaperDate" class="text-dark"></b>
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block" style="font-size:0.7rem;">Paper Time</span>
+                <b id="sePaperTime" class="text-dark"></b>
+              </div>
+              <div class="col-12">
+                <span class="text-muted d-block" style="font-size:0.7rem;">Teacher Name</span>
+                <b id="seTeacher" class="text-success"></b>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="small fw-bold text-danger mb-1">
+              <i class="fas fa-user-times me-1"></i>Absent / Pending Students (<span id="seAbsentCount">0</span>)
+            </label>
+            <textarea id="seAbsentRolls" class="form-control form-control-sm rounded-3 bg-light fw-bold text-danger" rows="2" readonly placeholder="Auto-filled roll numbers..."></textarea>
+            <small class="text-muted" style="font-size:0.7rem;">Auto-populated with roll numbers of Absent or unmarked students.</small>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="small fw-bold text-dark mb-1">MCQs Sheets *</label>
+              <input type="number" id="seMcqs" class="form-control rounded-3 fw-bold" min="0" placeholder="0" required>
+            </div>
+            <div class="col-6">
+              <label class="small fw-bold text-dark mb-1">Part B &amp; C Sheets *</label>
+              <input type="number" id="sePartBC" class="form-control rounded-3 fw-bold" min="0" placeholder="0" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="small fw-bold text-muted mb-1">Remarks (Optional)</label>
+            <textarea id="seRemarks" class="form-control form-control-sm rounded-3" rows="2" placeholder="Any remarks about sheets or attendance..."></textarea>
+          </div>
+
+          <button type="button" id="btnSaveSheets" class="btn btn-primary-modern w-100 py-2" onclick="savePaperSheetsEntry()">
+            <i class="fas fa-save me-2"></i>Save Paper Sheets Entry
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -927,10 +1099,6 @@
         <div class="text-center">
           <h4 class="login-heading">Exam Attendance App</h4>
           <p class="login-sub">Supervisory Staff Portal Login</p>
-        </div>
-
-        <div id="countdownMsg" class="alert alert-warning text-center small p-2 rounded-3 hidden">
-          Wait: <span id="startTimer" class="fw-bold"></span>
         </div>
 
         <form id="loginForm">
@@ -1148,8 +1316,9 @@
       </div>
 
       <div class="side-user-box">
-        <div class="rounded-circle bg-white text-success d-flex align-items-center justify-content-center fw-bold" style="width:36px; height:36px; flex-shrink:0;">
-          <i class="fas fa-user-tie"></i>
+        <div class="side-user-avatar">
+          <img id="sideUserPhoto" src="" class="hidden" alt="Staff Photo">
+          <i id="sideUserIcon" class="fas fa-user-tie"></i>
         </div>
         <div class="overflow-hidden">
           <div id="sideUserName" class="small fw-bold text-truncate">Supervisory Staff</div>
@@ -1229,6 +1398,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC";
 
     const BUCKET_STUDENTS = "Students Pictures";
+    const BUCKET_EMPLOYEES = "Employees Pictures";
     const BUCKET_INSTITUTE = "Institution Data";
     const TIME_ZONE = "Asia/Karachi";
 
@@ -1243,6 +1413,8 @@
     let tempMarkData = {};
     let batchMarks = {};
     let currentPendingList = [];
+    let currentSheetsTargetPaper = null;
+    let currentSheetsExistingId = null;
 
     // Timers & Scanner State
     let html5QrCode = null;
@@ -1251,13 +1423,13 @@
     let scanLock = false;
     let appCloseSeconds = 0;
     let appTimerInterval = null;
-    let loginTimerInterval = null;
+    let earlyTimerInterval = null;
 
     const classRank = {
       "play group": 1, "pg": 1, "nursery": 2, "nur": 2, "prep": 3, "kg": 4, "k.g": 4,
       "1st": 5, "one": 5, "2nd": 6, "two": 6, "3rd": 7, "three": 7, "4th": 8, "four": 8,
       "5th": 9, "five": 9, "6th": 10, "six": 10, "7th": 11, "seven": 11, "8th": 12, "eight": 12,
-      "9th": 13, "nine": 13, "10th": 14, "ten": 14, "ssc": 14, "11th": 15, "12th": 16
+      "9th": 13, "nine": 13, "10th": 14, "ten": 14, "ssc": 14, "1st year": 15, "11th": 15, "2nd year": 16, "12th": 16
     };
 
     // =========================================================================
@@ -1298,6 +1470,7 @@
         day: parts.day,
         hour24: Number(hour24),
         minute: Number(parts.minute),
+        second: Number(parts.second),
         ymd: `${parts.year}-${parts.month}-${parts.day}`,
         mdy: `${parts.month}/${parts.day}/${parts.year}`,
         dmy: `${parts.day}-${parts.month}-${parts.year}`,
@@ -1420,7 +1593,6 @@
       return all;
     }
 
-    // Returns map: { [student_id]: { id, ids: [...], status, remarks } } for today
     async function fetchTodaysAttendanceMapForStudents(studentIds) {
       if (!studentIds || studentIds.length === 0) return {};
       const kp = getKarachiParts();
@@ -1607,36 +1779,93 @@
     }
 
     // =========================================================================
-    // 4. LOGIN, PASSWORD RECOVERY & SESSION TIMERS
+    // 4. LOGIN, TIME WINDOW LOCK, PHOTO & SESSION TIMERS
     // =========================================================================
     async function doLogin(cnic, password) {
       const { data, error } = await supabaseClient
         .from("Supervisory_Staff")
-        .select("id, emp_id, emp_name, designation, cnic, password, status, from_time, to_time")
+        .select("id, emp_id, emp_name, designation, cnic, password, status, from_time, to_time, assigned_classes")
         .eq("cnic", cnic);
 
       if (error) return { success: false, message: error.message };
       if (!data || data.length === 0) return { success: false, message: "Invalid CNIC or Password." };
 
       const kp = getKarachiParts();
-      const nowMinutes = kp.hour24 * 60 + kp.minute;
+      const nowSeconds = kp.hour24 * 3600 + kp.minute * 60 + kp.second;
 
       for (const row of data) {
         if (String(row.cnic).trim() === String(cnic).trim() && String(row.password) === String(password).trim()) {
           if (row.status !== "Active") {
             return { success: false, message: "Account is currently Inactive." };
           }
-          const endMin = getMinutes(row.to_time);
+
+          // Fetch employee photo from Employee_Sheet
+          let empPhoto = "";
+          try {
+            let empRows = null;
+            if (row.emp_id) {
+              const r1 = await supabaseClient
+                .from("Employee_Sheet")
+                .select("photo")
+                .eq("emp_id", row.emp_id)
+                .limit(1);
+              if (!r1.error && r1.data && r1.data.length > 0) empRows = r1.data;
+            }
+            if (!empRows && row.cnic) {
+              const r2 = await supabaseClient
+                .from("Employee_Sheet")
+                .select("photo")
+                .eq("cnic", row.cnic)
+                .limit(1);
+              if (!r2.error && r2.data && r2.data.length > 0) empRows = r2.data;
+            }
+            if (empRows && empRows[0].photo) {
+              empPhoto = resolveBucketUrl(BUCKET_EMPLOYEES, empRows[0].photo);
+            }
+          } catch (e) {}
+
+          const assignedClasses = String(row.assigned_classes || "")
+            .split(",")
+            .map(c => c.trim())
+            .filter(Boolean);
+
+          const fromMin = getMinutes(row.from_time);
+          const toMin = getMinutes(row.to_time);
+          const fromSec = fromMin * 60;
+          const toSec = toMin * 60;
+
+          let accessState = "OPEN";
+          let secondsRemaining = 0;
+          let secondsToStart = 0;
+
+          if (toMin > 0 && nowSeconds >= toSec) {
+            accessState = "EXPIRED";
+            secondsRemaining = 0;
+          } else if (fromMin > 0 && nowSeconds < fromSec) {
+            accessState = "EARLY";
+            secondsToStart = fromSec - nowSeconds;
+            secondsRemaining = toMin > fromMin ? (toSec - fromSec) : 0;
+          } else {
+            accessState = "OPEN";
+            secondsRemaining = toMin > 0 ? Math.max(0, toSec - nowSeconds) : 0;
+          }
 
           return {
             success: true,
+            accessState: accessState,
+            fromTime: row.from_time || "--",
+            toTime: row.to_time || "--",
+            secondsRemaining: secondsRemaining,
+            secondsToStart: secondsToStart,
             user: {
+              empId: row.emp_id || "",
               name: row.emp_name || "Staff",
               designation: row.designation || "Supervisor",
               cnic: row.cnic,
-              currentPass: row.password
-            },
-            secondsRemaining: endMin > 0 ? (endMin - nowMinutes) * 60 : 0
+              currentPass: row.password,
+              photo: empPhoto,
+              assignedClasses: assignedClasses
+            }
           };
         }
       }
@@ -1666,45 +1895,140 @@
       }
     });
 
-    function loginResult(res) {
-      document.getElementById("loader").classList.add("hidden");
-      if (!res.success) {
-        if (res.isEarly) {
-          document.getElementById("countdownMsg").classList.remove("hidden");
-          startLoginTimer(res.secondsToStart);
-        }
-        showPopup(res.message, "error");
+    function setSideUserAvatar(photoUrl) {
+      const img = document.getElementById("sideUserPhoto");
+      const icon = document.getElementById("sideUserIcon");
+      img.onerror = () => {
+        img.classList.add("hidden");
+        icon.classList.remove("hidden");
+      };
+      if (photoUrl) {
+        img.src = photoUrl;
+        img.classList.remove("hidden");
+        icon.classList.add("hidden");
       } else {
-        currentUser = res.user;
-        appCloseSeconds = res.secondsRemaining;
-        document.getElementById("dashUser").innerHTML = `User: <b>${escapeHtml(currentUser.name.toUpperCase())}</b> (${escapeHtml(currentUser.designation)})`;
-        document.getElementById("sideUserName").innerText = currentUser.name.toUpperCase();
-        document.getElementById("sideUserDesig").innerText = currentUser.designation;
-        document.getElementById("dashDate").innerText = getKarachiParts().dmy;
-
-        document.getElementById("loginScreen").classList.add("hidden");
-        document.getElementById("mainApp").classList.remove("hidden");
-        startAppTimer();
-
-        document.getElementById("dashLoader").classList.remove("hidden");
-        document.getElementById("paperList").classList.add("hidden");
-        loadDashboard();
+        img.src = "";
+        img.classList.add("hidden");
+        icon.classList.remove("hidden");
       }
     }
 
-    function startLoginTimer(sec) {
-      if (loginTimerInterval) clearInterval(loginTimerInterval);
-      const el = document.getElementById("startTimer");
-      loginTimerInterval = setInterval(() => {
-        sec--;
-        if (sec <= 0) {
-          clearInterval(loginTimerInterval);
-          document.getElementById("countdownMsg").classList.add("hidden");
-          showPopup("Login Open!", "success");
-        } else {
-          el.innerText = new Date(sec * 1000).toISOString().substr(11, 8);
+    function showTimeLockPopup(mode, fromTime, toTime, secondsToStart = 0, fullDurationSec = 0) {
+      const kpToday = getKarachiParts();
+      const kpTomorrow = getKarachiParts(new Date(Date.now() + 24 * 60 * 60 * 1000));
+
+      const header = document.getElementById("timeLockHeader");
+      const icon = document.getElementById("timeLockIcon");
+      const title = document.getElementById("timeLockTitle");
+      const heading = document.getElementById("timeLockHeading");
+      const bodyText = document.getElementById("timeLockBodyText");
+      const infoBox = document.getElementById("timeLockInfoBox");
+      const cdWrap = document.getElementById("tlCountdownWrap");
+
+      document.getElementById("tlFromTime").innerText = fromTime || "--";
+      document.getElementById("tlToTime").innerText = toTime || "--";
+
+      if (earlyTimerInterval) clearInterval(earlyTimerInterval);
+
+      if (mode === "EXPIRED") {
+        header.style.background = "linear-gradient(135deg, #dc2626, #991b1b)";
+        icon.className = "fas fa-hourglass-end fa-3x text-danger mb-3";
+        title.innerText = "Access Time Expired";
+        heading.innerText = "Today's Duty Time Has Ended";
+        bodyText.innerText = `Your allowed access window (${fromTime} to ${toTime}) has ended for today. Please wait until the next date to log in again.`;
+        infoBox.className = "time-lock-info-box text-start mb-4";
+        document.getElementById("tlNextDate").innerText = kpTomorrow.dmy;
+        cdWrap.classList.add("hidden");
+      } else {
+        header.style.background = "linear-gradient(135deg, #f59e0b, #b45309)";
+        icon.className = "fas fa-clock fa-3x text-warning mb-3";
+        title.innerText = "Access Not Open Yet";
+        heading.innerText = "Please Wait Until Opening Time";
+        bodyText.innerText = `Your allowed access window (${fromTime} to ${toTime}) has not started yet for today. Please wait until the opening time.`;
+        infoBox.className = "time-lock-info-box early-box text-start mb-4";
+        document.getElementById("tlNextDate").innerText = kpToday.dmy;
+        cdWrap.classList.remove("hidden");
+
+        let secLeft = secondsToStart;
+        const cdEl = document.getElementById("tlCountdown");
+        cdEl.innerText = new Date(secLeft * 1000).toISOString().substr(11, 8);
+        earlyTimerInterval = setInterval(() => {
+          secLeft--;
+          if (secLeft <= 0) {
+            clearInterval(earlyTimerInterval);
+            const mInst = bootstrap.Modal.getInstance(document.getElementById("timeLockModal"));
+            if (mInst) mInst.hide();
+            appCloseSeconds = fullDurationSec;
+            startAppTimer();
+            document.getElementById("dashLoader").classList.remove("hidden");
+            loadDashboard();
+          } else {
+            cdEl.innerText = new Date(secLeft * 1000).toISOString().substr(11, 8);
+          }
+        }, 1000);
+      }
+
+      const modalEl = document.getElementById("timeLockModal");
+      const mInst = bootstrap.Modal.getOrCreateInstance(modalEl);
+      mInst.show();
+    }
+
+    function handleTimeExpiredWhileLoggedIn() {
+      closeScanner(true);
+      document.querySelectorAll(".modal.show").forEach(mEl => {
+        if (mEl.id !== "timeLockModal") {
+          const inst = bootstrap.Modal.getInstance(mEl);
+          if (inst) inst.hide();
         }
-      }, 1000);
+      });
+      document.getElementById("paperList").innerHTML = "";
+      document.getElementById("paperList").classList.add("hidden");
+      document.getElementById("dashLoader").classList.add("hidden");
+      document.getElementById("appTimer").innerText = "Closes: 00:00:00";
+      showTimeLockPopup("EXPIRED", currentUser.fromTime, currentUser.toTime);
+    }
+
+    function loginResult(res) {
+      document.getElementById("loader").classList.add("hidden");
+      if (!res.success) {
+        showPopup(res.message, "error");
+        return;
+      }
+
+      currentUser = res.user;
+      currentUser.fromTime = res.fromTime;
+      currentUser.toTime = res.toTime;
+      appCloseSeconds = res.secondsRemaining;
+
+      document.getElementById("dashUser").innerHTML = `User: <b>${escapeHtml(currentUser.name.toUpperCase())}</b> (${escapeHtml(currentUser.designation)})`;
+      document.getElementById("sideUserName").innerText = currentUser.name.toUpperCase();
+      document.getElementById("sideUserDesig").innerText = currentUser.designation;
+      setSideUserAvatar(currentUser.photo);
+      document.getElementById("dashDate").innerText = getKarachiParts().dmy;
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+
+      if (res.accessState === "EXPIRED") {
+        document.getElementById("dashLoader").classList.add("hidden");
+        document.getElementById("paperList").classList.add("hidden");
+        document.getElementById("appTimer").innerText = "Closed";
+        showTimeLockPopup("EXPIRED", res.fromTime, res.toTime);
+        return;
+      }
+
+      if (res.accessState === "EARLY") {
+        document.getElementById("dashLoader").classList.add("hidden");
+        document.getElementById("paperList").classList.add("hidden");
+        document.getElementById("appTimer").innerText = "Opens: " + (res.fromTime || "--");
+        showTimeLockPopup("EARLY", res.fromTime, res.toTime, res.secondsToStart, res.secondsRemaining);
+        return;
+      }
+
+      startAppTimer();
+      document.getElementById("dashLoader").classList.remove("hidden");
+      document.getElementById("paperList").classList.add("hidden");
+      loadDashboard();
     }
 
     function startAppTimer() {
@@ -1719,7 +2043,7 @@
         appCloseSeconds--;
         if (appCloseSeconds <= 0) {
           clearInterval(appTimerInterval);
-          performLogout();
+          handleTimeExpiredWhileLoggedIn();
         } else {
           el.innerText = "Closes: " + new Date(appCloseSeconds * 1000).toISOString().substr(11, 8);
         }
@@ -1728,10 +2052,15 @@
 
     function performLogout() {
       if (appTimerInterval) clearInterval(appTimerInterval);
+      if (earlyTimerInterval) clearInterval(earlyTimerInterval);
+      const tlModal = bootstrap.Modal.getInstance(document.getElementById("timeLockModal"));
+      if (tlModal) tlModal.hide();
+
       closeScanner(true);
       currentUser = {};
       cachedStudents = [];
       selectedPaper = null;
+      setSideUserAvatar("");
       document.getElementById("mainApp").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       const off = bootstrap.Offcanvas.getInstance(document.getElementById("sideMenu"));
@@ -1803,7 +2132,7 @@
 
         document.getElementById("loader").classList.add("hidden");
         if (fnErr || (fnRes && fnRes.error)) {
-          showPopup("Email could not be sent directly from static browser. Please deploy inside Google Apps Script (with Code.gs) or deploy Supabase Edge Function 'send-password-email'.", "info");
+          showPopup("Email could not be sent directly from static browser. Please deploy inside Google Apps Script or configure Supabase Edge Function 'send-password-email'.", "info");
         } else {
           showPopup("Password sent to your registered email (" + email + ").", "success");
         }
@@ -1814,7 +2143,7 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD (SLIDING ACCORDION CARDS) & DATE SHEET
+    // 5. DASHBOARD (ASSIGNED CLASSES FILTER + SLIDING CARDS + SHEETS ENTRY)
     // =========================================================================
     async function loadDashboard() {
       try {
@@ -1830,6 +2159,12 @@
 
     async function getTodaysExamsAndStats() {
       const todayYMD = getKarachiParts().ymd;
+      const assignedLower = (currentUser.assignedClasses || []).map(c => c.toLowerCase().trim());
+
+      if (assignedLower.length === 0) {
+        return { papers: [], stats: {}, sheetsMap: {}, noAssignedClasses: true };
+      }
+
       const examData = await fetchAllRows(() =>
         supabaseClient.from("Exam_Date_Sheet").select("*")
       );
@@ -1837,6 +2172,9 @@
       let papers = [];
       for (const row of examData) {
         if (normalizeDateToYMD(row.paper_date) === todayYMD) {
+          const clsLower = String(row.class || "").trim().toLowerCase();
+          if (!assignedLower.includes(clsLower)) continue;
+
           const theory = Number(row.theory_marks) || 0;
           const practical = Number(row.practical_marks) || 0;
           const passing = Number(row.passing_marks) || 0;
@@ -1848,6 +2186,7 @@
             section: row.section || "",
             subject: row.subject_name || "",
             teacher: row.teacher_name || "",
+            paperDateYMD: todayYMD,
             time: formatTimeDisplay(row.paper_time),
             theory: theory,
             practical: practical,
@@ -1859,6 +2198,7 @@
       }
 
       let stats = {};
+      let sheetsMap = {};
       papers.forEach(p => {
         stats[p.key] = { P: 0, A: 0, L: 0, Pending: 0, TotalCount: 0 };
       });
@@ -1867,13 +2207,20 @@
         const examNames = [...new Set(papers.map(p => p.examName))];
         const classes = [...new Set(papers.map(p => p.class))];
 
-        const marksData = await fetchAllRows(() =>
+        const [marksData, sheetsRes] = await Promise.all([
+          fetchAllRows(() =>
+            supabaseClient
+              .from("Exam_Marks_Sheet")
+              .select("exam_name, class, section, subject_name, attendance")
+              .in("exam_name", examNames)
+              .in("class", classes)
+          ),
           supabaseClient
-            .from("Exam_Marks_Sheet")
-            .select("exam_name, class, section, subject_name, attendance")
-            .in("exam_name", examNames)
+            .from("Exam_Paper_Sheets_Log")
+            .select("*")
+            .eq("paper_date", todayYMD)
             .in("class", classes)
-        );
+        ]);
 
         for (const row of marksData) {
           const matchPaper = papers.find(p =>
@@ -1891,9 +2238,16 @@
             else stats[matchPaper.key].Pending++;
           }
         }
+
+        if (!sheetsRes.error && sheetsRes.data) {
+          sheetsRes.data.forEach(s => {
+            const k = `${s.exam_name}_${s.class}_${s.section}_${s.subject_name}`;
+            sheetsMap[k] = s;
+          });
+        }
       }
 
-      return { papers, stats };
+      return { papers, stats, sheetsMap, noAssignedClasses: false };
     }
 
     function togglePaperCard(idx) {
@@ -1909,18 +2263,31 @@
       todaysPapers = data.papers;
       container.innerHTML = "";
 
+      if (data.noAssignedClasses) {
+        container.innerHTML = `
+          <div class="bg-white border rounded-4 p-5 text-center text-muted shadow-sm">
+            <i class="fas fa-user-lock fa-3x text-warning mb-3"></i>
+            <h6 class="fw-bold text-dark">No Classes Assigned</h6>
+            <p class="small mb-0">No classes are currently assigned to your supervisory profile. Please contact Administration.</p>
+          </div>`;
+        return;
+      }
+
       if (todaysPapers.length === 0) {
         container.innerHTML = `
           <div class="bg-white border rounded-4 p-5 text-center text-muted shadow-sm">
             <i class="fas fa-calendar-times fa-3x text-success opacity-50 mb-3"></i>
             <h6 class="fw-bold text-dark">No Papers Scheduled Today</h6>
-            <p class="small mb-0">Check the Date Sheet button below to view upcoming exams.</p>
+            <p class="small mb-0">No papers found today for your assigned classes (${escapeHtml((currentUser.assignedClasses || []).join(", "))}).</p>
           </div>`;
         return;
       }
 
       todaysPapers.forEach((p, idx) => {
         const s = data.stats[p.key];
+        const sheetLog = (data.sheetsMap || {})[p.key];
+        p.sheetLog = sheetLog || null;
+
         container.innerHTML += `
           <div id="paper-card-${idx}" class="paper-accordion-card">
             <div class="paper-accordion-header" onclick="togglePaperCard(${idx})">
@@ -1929,6 +2296,7 @@
                   <span class="card-exam-header"><i class="fas fa-award"></i> ${escapeHtml(p.examName)}</span>
                   <span class="total-badge">Total: ${s.TotalCount}</span>
                   ${s.Pending > 0 ? `<span class="pending-dot-badge">Pending: ${s.Pending}</span>` : `<span class="badge bg-success rounded-pill" style="font-size:0.68rem;">Completed</span>`}
+                  ${sheetLog ? `<span class="sheets-done-badge"><i class="fas fa-check me-1"></i>Sheets Saved</span>` : ``}
                 </div>
                 <div class="paper-class-title">${escapeHtml(p.class)} - ${escapeHtml(p.section)}</div>
                 <div class="paper-subject-line text-truncate">
@@ -1968,14 +2336,186 @@
                     </div>
                   </div>
 
-                  <button class="btn btn-start-scan w-100 mt-3" onclick="prepScan(${idx})">
-                    <i class="fas fa-qrcode me-2"></i>Start Attendance
-                  </button>
+                  <div class="row g-2 mt-2">
+                    <div class="col-6">
+                      <button class="btn btn-start-scan w-100" onclick="prepScan(${idx})">
+                        <i class="fas fa-qrcode me-1"></i>Attendance
+                      </button>
+                    </div>
+                    <div class="col-6">
+                      <button class="btn btn-sheets-entry w-100" onclick="openSheetsEntryModal(${idx})">
+                        <i class="fas fa-file-signature me-1"></i>${sheetLog ? 'Edit Sheets' : 'Sheets Entry'}
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>`;
       });
+    }
+
+    // =========================================================================
+    // 5B. PAPER SHEETS & ABSENTEE ENTRY
+    // =========================================================================
+    async function openSheetsEntryModal(idx) {
+      const p = todaysPapers[idx];
+      if (!p) return;
+      currentSheetsTargetPaper = p;
+      currentSheetsExistingId = null;
+
+      document.getElementById("loader").classList.remove("hidden");
+      try {
+        // 1. Fetch Marks Sheet rows for this paper
+        const marksRows = await fetchAllRows(() =>
+          supabaseClient
+            .from("Exam_Marks_Sheet")
+            .select("roll_no, student_id, attendance")
+            .eq("class", p.class)
+            .eq("section", p.section)
+            .eq("exam_name", p.examName)
+            .eq("subject_name", p.subject)
+        );
+
+        // 2. Check active students in Student _Enrollment
+        const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
+        let activeSet = new Set();
+        for (let i = 0; i < studentIds.length; i += 500) {
+          const chunk = studentIds.slice(i, i + 500);
+          const { data: enrollRows, error } = await supabaseClient
+            .from("Student _Enrollment")
+            .select("studentID, status")
+            .in("studentID", chunk)
+            .eq("status", "Active");
+          if (error) throw error;
+          (enrollRows || []).forEach(e => activeSet.add(String(e.studentID)));
+        }
+
+        // 3. Collect Absent or Pending (unmarked) roll numbers
+        const absentRolls = [];
+        marksRows.forEach(r => {
+          const sid = String(r.student_id || "");
+          if (activeSet.size > 0 && !activeSet.has(sid)) return;
+          const attn = String(r.attendance || "").trim();
+          if (attn === "Absent" || attn === "") {
+            absentRolls.push(String(r.roll_no).trim());
+          }
+        });
+        absentRolls.sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+
+        // 4. Check if entry already exists in Exam_Paper_Sheets_Log
+        const { data: existingLog, error: logErr } = await supabaseClient
+          .from("Exam_Paper_Sheets_Log")
+          .select("*")
+          .eq("exam_name", p.examName)
+          .eq("class", p.class)
+          .eq("section", p.section)
+          .eq("subject_name", p.subject)
+          .eq("paper_date", p.paperDateYMD)
+          .limit(1);
+        if (logErr) throw logErr;
+
+        document.getElementById("loader").classList.add("hidden");
+
+        document.getElementById("seClassSec").innerText = `${p.class} - ${p.section}`;
+        document.getElementById("seExamName").innerText = p.examName;
+        document.getElementById("seSubject").innerText = p.subject;
+        document.getElementById("sePaperDate").innerText = getKarachiParts().dmy;
+        document.getElementById("sePaperTime").innerText = p.time || "--";
+        document.getElementById("seTeacher").innerText = p.teacher || "--";
+
+        document.getElementById("seAbsentCount").innerText = absentRolls.length;
+        document.getElementById("seAbsentRolls").value = absentRolls.length > 0 ? absentRolls.join(", ") : "None";
+
+        if (existingLog && existingLog.length > 0) {
+          const ex = existingLog[0];
+          currentSheetsExistingId = ex.id;
+          document.getElementById("seMcqs").value = ex.mcqs_sheets != null ? ex.mcqs_sheets : "";
+          document.getElementById("sePartBC").value = ex.part_bc_sheets != null ? ex.part_bc_sheets : "";
+          document.getElementById("seRemarks").value = ex.remarks || "";
+          document.getElementById("btnSaveSheets").innerHTML = `<i class="fas fa-sync-alt me-2"></i>Update Paper Sheets Entry`;
+        } else {
+          document.getElementById("seMcqs").value = "";
+          document.getElementById("sePartBC").value = "";
+          document.getElementById("seRemarks").value = "";
+          document.getElementById("btnSaveSheets").innerHTML = `<i class="fas fa-save me-2"></i>Save Paper Sheets Entry`;
+        }
+
+        new bootstrap.Modal(document.getElementById("sheetsEntryModal")).show();
+      } catch (err) {
+        document.getElementById("loader").classList.add("hidden");
+        showPopup("Error preparing sheets entry: " + (err.message || err), "error");
+      }
+    }
+
+    async function savePaperSheetsEntry() {
+      if (!currentSheetsTargetPaper) return;
+      const mcqsRaw = document.getElementById("seMcqs").value.trim();
+      const partBCRaw = document.getElementById("sePartBC").value.trim();
+
+      if (mcqsRaw === "" || partBCRaw === "") {
+        showPopup("Please enter both MCQs Sheets and Part B & C Sheets counts.", "error");
+        return;
+      }
+
+      const mcqs = parseInt(mcqsRaw, 10);
+      const partBC = parseInt(partBCRaw, 10);
+      if (isNaN(mcqs) || mcqs < 0 || isNaN(partBC) || partBC < 0) {
+        showPopup("Sheet counts must be 0 or greater.", "error");
+        return;
+      }
+
+      const absentCount = parseInt(document.getElementById("seAbsentCount").innerText, 10) || 0;
+      const absentRolls = document.getElementById("seAbsentRolls").value.trim();
+      const remarks = document.getElementById("seRemarks").value.trim();
+      const kp = getKarachiParts();
+      const p = currentSheetsTargetPaper;
+
+      const payload = {
+        exam_name: p.examName,
+        exam_year: String(p.examYear || ""),
+        session: String(p.session || ""),
+        class: p.class,
+        section: p.section,
+        subject_name: p.subject,
+        paper_date: p.paperDateYMD,
+        paper_time: p.time || "",
+        teacher_name: p.teacher || "",
+        mcqs_sheets: mcqs,
+        part_bc_sheets: partBC,
+        absent_count: absentCount,
+        absent_roll_nos: absentRolls,
+        remarks: remarks,
+        saved_by: currentUser.name || "",
+        saved_by_designation: currentUser.designation || "",
+        saved_by_emp_id: String(currentUser.empId || ""),
+        time_stamp: kp.timeStamp
+      };
+
+      document.getElementById("loader").classList.remove("hidden");
+      try {
+        if (currentSheetsExistingId) {
+          const { error } = await supabaseClient
+            .from("Exam_Paper_Sheets_Log")
+            .update(payload)
+            .eq("id", currentSheetsExistingId);
+          if (error) throw error;
+        } else {
+          const { error } = await supabaseClient
+            .from("Exam_Paper_Sheets_Log")
+            .insert([payload]);
+          if (error) throw error;
+        }
+
+        document.getElementById("loader").classList.add("hidden");
+        const mInst = bootstrap.Modal.getInstance(document.getElementById("sheetsEntryModal"));
+        if (mInst) mInst.hide();
+        showPopup("Paper Sheets & Absentee Entry Saved Successfully!", "success");
+        loadDashboard();
+      } catch (err) {
+        document.getElementById("loader").classList.add("hidden");
+        showPopup("Save Error: " + (err.message || err), "error");
+      }
     }
 
     function navTo(page) {
@@ -2060,8 +2600,6 @@
 
     // =========================================================================
     // 6. STUDENT LIST (WITH PHOTOS & PENDING REMARKS)
-    //    - Alert/Block ONLY from Exam_Marks_Sheet
-    //    - Student_Attendance_Sheet: Insert only if not marked today; update remarks in both
     // =========================================================================
     async function getStudentListFromSupabase(status, examContext) {
       const marksRows = await fetchAllRows(() =>
@@ -2266,7 +2804,6 @@
       const kp = getKarachiParts();
       const first = payloads[0];
 
-      // 1. Live Check Exam_Marks_Sheet ONLY for duplicate alert/skip
       const { data: marksRows, error: fetchErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
         .select("id, roll_no, student_id, attendance")
@@ -2282,8 +2819,6 @@
         markInfoByRoll[String(r.roll_no)] = { id: r.id, attendance: r.attendance };
       });
 
-      // 2. Check Student_Attendance_Sheet for Today's Date
-      // (Only to know whether to insert new attendance or just update remarks)
       const allStudentIds = payloads.map(p => Number(p.studentId) || p.studentId);
       const todayAttnMap = await fetchTodaysAttendanceMapForStudents(allStudentIds);
 
@@ -2312,7 +2847,6 @@
 
         const existingToday = todayAttnMap[String(p.studentId)];
         if (!existingToday) {
-          // Not marked in Student_Attendance_Sheet today -> insert both attendance & remarks
           logsToInsert.push({
             student_id: Number(p.studentId) || p.studentId,
             attn_date: kp.mdy,
@@ -2325,7 +2859,6 @@
             remarks: remarksVal
           });
         } else {
-          // Already marked in Student_Attendance_Sheet today -> do NOT re-mark attendance, only update remarks
           const remarkToSync = (p.typedRemark && p.typedRemark.trim() !== "")
             ? p.typedRemark.trim()
             : (!existingToday.remarks ? remarksVal : "");
@@ -2342,7 +2875,6 @@
         };
       }
 
-      // 3. Update Exam_Marks_Sheet (attendance + remarks)
       for (const key of Object.keys(groupedMarksUpdates)) {
         const grp = groupedMarksUpdates[key];
         for (let i = 0; i < grp.ids.length; i += 200) {
@@ -2361,12 +2893,10 @@
         }
       }
 
-      // 4. Insert into Student_Attendance_Sheet only for students NOT already marked today
       if (logsToInsert.length > 0) {
         await insertAttendanceLogsSafe(logsToInsert);
       }
 
-      // 5. Update remarks in Student_Attendance_Sheet for students already marked today
       if (existingRemarksUpdates.length > 0) {
         await Promise.all(
           existingRemarksUpdates.map(item => updateAttendanceRemarksByIds(item.ids, item.remarks))
@@ -2463,7 +2993,6 @@
         const sId = String(row.student_id);
         const roll = String(row.roll_no);
         if (studentMap[sId]) {
-          // Alert / Already Marked status comes ONLY from Exam_Marks_Sheet
           const existing = (row.attendance && String(row.attendance).trim() !== "")
             ? String(row.attendance).trim()
             : "";
@@ -2585,19 +3114,9 @@
     function getSupportedScannerFormats() {
       if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
       const formatNames = [
-        "QR_CODE",
-        "CODE_128",
-        "CODE_39",
-        "CODE_93",
-        "CODABAR",
-        "EAN_13",
-        "EAN_8",
-        "UPC_A",
-        "UPC_E",
-        "ITF",
-        "DATA_MATRIX",
-        "PDF_417",
-        "AZTEC"
+        "QR_CODE", "CODE_128", "CODE_39", "CODE_93", "CODABAR",
+        "EAN_13", "EAN_8", "UPC_A", "UPC_E", "ITF",
+        "DATA_MATRIX", "PDF_417", "AZTEC"
       ];
       const list = [];
       formatNames.forEach(name => {
@@ -2667,7 +3186,6 @@
       const raw = String(decodedText || "").trim();
       if (!raw) return { roll: "", id: "", raw: "", explicitType: null };
 
-      // 1. JSON payload
       if (raw.startsWith("{") && raw.endsWith("}")) {
         try {
           const obj = JSON.parse(raw);
@@ -2681,7 +3199,6 @@
         } catch (e) {}
       }
 
-      // 2. URL payload
       if (/^https?:\/\//i.test(raw) || raw.includes("?")) {
         try {
           const urlObj = new URL(raw.startsWith("http") ? raw : "https://dummy.local/" + raw.replace(/^\/+/, ""));
@@ -2704,7 +3221,6 @@
         } catch (e) {}
       }
 
-      // 3. Key-value / multi-line card payload
       const rollMatch = raw.match(/(?:roll(?:\s*no|\s*number|\s*#)?)\s*[:=\-#]?\s*([A-Za-z0-9\-]+)/i);
       const idMatch = raw.match(/(?:(?:student|std|stu)\s*id|student_id|sid|reg(?:\s*no)?|id)\s*[:=\-#]?\s*([A-Za-z0-9\-]+)/i);
       if (rollMatch || idMatch) {
@@ -2718,7 +3234,6 @@
         };
       }
 
-      // 4. Plain Barcode / QR string
       return { roll: raw, id: raw, raw, explicitType: null };
     }
 
@@ -2865,7 +3380,6 @@
       const kp = getKarachiParts();
       const remarksVal = payload.remarks ? String(payload.remarks).trim() : "";
 
-      // 1. LIVE CHECK ONLY IN EXAM_MARKS_SHEET
       const { data: markCheck, error: markCheckErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
         .select("id, attendance")
@@ -2890,7 +3404,6 @@
         };
       }
 
-      // 2. ATOMIC UPDATE IN EXAM_MARKS_SHEET (attendance + remarks)
       const { data: updatedRows, error: updErr } = await supabaseClient
         .from("Exam_Marks_Sheet")
         .update({
@@ -2908,9 +3421,6 @@
         return { success: false, message: "Duplicate Blocked! Attendance was just marked in Marks Sheet." };
       }
 
-      // 3. CHECK STUDENT_ATTENDANCE_SHEET FOR TODAY:
-      // - If NOT marked today -> insert attendance & remarks
-      // - If ALREADY marked today -> do NOT re-mark attendance, only update remarks if provided
       const todayAttnMap = await fetchTodaysAttendanceMapForStudents([Number(payload.studentId) || payload.studentId]);
       const existingToday = todayAttnMap[String(payload.studentId)];
 
