@@ -191,7 +191,7 @@
     }
     .login-card-hero {
       background: linear-gradient(135deg, var(--primary-darker) 0%, var(--primary-dark) 48%, var(--primary) 100%);
-      padding: 28px 22px 24px;
+      padding: 26px 14px 22px;
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -217,8 +217,8 @@
       left: -30px;
     }
     .login-logo-ring {
-      width: 84px;
-      height: 84px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: #ffffff;
       padding: 5px;
@@ -231,8 +231,8 @@
       display: block;
     }
     .login-logo-fallback {
-      width: 84px;
-      height: 84px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.15);
       border: 2px solid rgba(255, 255, 255, 0.4);
@@ -246,10 +246,15 @@
       z-index: 2;
     }
     .login-school-title {
-      font-size: 1.02rem;
+      font-size: clamp(0.72rem, 3.6vw, 1.02rem);
       font-weight: 800;
       color: #ffffff;
-      line-height: 1.3;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      display: block;
       position: relative;
       z-index: 2;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
@@ -307,13 +312,13 @@
       box-shadow: 0 12px 26px rgba(15, 118, 110, 0.36);
     }
 
-    /* ================= DASHBOARD HEADER ================= */
+    /* ================= DASHBOARD HEADER (SINGLE-LINE SCHOOL NAME) ================= */
     .header-green {
       background: linear-gradient(145deg, var(--primary-darker) 0%, var(--primary-dark) 48%, var(--primary) 100%);
       color: white;
-      padding: 16px 16px 22px;
-      border-bottom-left-radius: 30px;
-      border-bottom-right-radius: 30px;
+      padding: 14px 10px 18px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
       position: sticky;
       top: 0;
       z-index: 1020;
@@ -321,11 +326,23 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 4px;
+    }
+    .header-side-slot {
+      flex: 0 0 40px;
+      width: 40px;
+    }
+    .header-center-slot {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .header-icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
@@ -337,58 +354,86 @@
     }
     .header-icon-btn:hover { background: rgba(255, 255, 255, 0.24); transform: scale(1.04); }
     .dash-logo {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       background: white;
       border-radius: 50%;
       padding: 4px;
       object-fit: contain;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       border: 2px solid rgba(209, 250, 229, 0.8);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .dash-school-name {
-      font-size: 0.94rem;
+      font-size: clamp(0.66rem, 3.1vw, 0.98rem);
       font-weight: 800;
       text-align: center;
-      line-height: 1.25;
-      max-width: 100%;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      display: block;
     }
     .user-chip {
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 50px;
-      padding: 4px 14px;
-      font-size: 0.77rem;
-      margin-top: 6px;
+      padding: 3px 12px;
+      font-size: 0.74rem;
+      margin-top: 5px;
       max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-align: center;
     }
     .header-meta-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      margin-top: 8px;
+      margin-top: 7px;
     }
     .date-pill {
       background: rgba(2, 44, 34, 0.45);
       color: #ecfdf5;
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 50px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
     }
     .timer-badge {
       background: linear-gradient(135deg, #ef4444, #b91c1c);
       color: white;
-      padding: 4px 12px;
+      padding: 3px 10px;
       border-radius: 50px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.4);
       box-shadow: 0 4px 10px rgba(185, 28, 28, 0.35);
+    }
+    .sync-pill {
+      background: #10b981;
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sync-pill.sync-pending {
+      background: #f59e0b;
+      color: #111827;
+    }
+    .sync-pill.sync-offline {
+      background: #dc2626;
+      color: #ffffff;
     }
 
     /* ================= CLASS-SECTION FILTER & GROUP HEADER ================= */
@@ -799,10 +844,24 @@
       height: 100% !important;
       background: #000000;
     }
-    #reader video {
+    #reader video, #nativeCamVideo {
       width: 100% !important;
       height: 100% !important;
       object-fit: cover !important;
+      display: block;
+    }
+    .native-scan-guide {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(76vw, 310px);
+      height: min(46vh, 220px);
+      border: 2.5px solid rgba(16, 185, 129, 0.9);
+      border-radius: 18px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.32);
+      pointer-events: none;
+      z-index: 12;
     }
     .scanner-floating-status {
       position: absolute;
@@ -840,14 +899,14 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      animation: popCardIn 0.18s ease-out;
+      animation: popCardIn 0.14s ease-out;
     }
     #studentCard.duplicate-card {
       border-color: #dc2626;
       background: #fffafa;
     }
     @keyframes popCardIn {
-      from { opacity: 0; transform: scale(0.96); }
+      from { opacity: 0; transform: scale(0.97); }
       to { opacity: 1; transform: scale(1); }
     }
 
@@ -1230,23 +1289,26 @@
   <!-- MAIN DASHBOARD -->
   <div id="mainApp" class="hidden">
     <div class="header-green">
-      <div style="flex:1">
+      <div class="header-side-slot">
         <button class="header-icon-btn" data-bs-toggle="offcanvas" data-bs-target="#sideMenu" aria-label="Menu">
           <i class="fas fa-bars"></i>
         </button>
       </div>
 
-      <div class="d-flex flex-column align-items-center" style="flex:4">
+      <div class="header-center-slot">
         <img id="dashLogo" src="" class="dash-logo hidden" alt="Logo">
         <span id="dashSchoolName" class="dash-school-name"></span>
         <div id="dashUser" class="user-chip text-white"></div>
         <div class="header-meta-row">
           <span id="dashDate" class="date-pill"></span>
           <span id="appTimer" class="timer-badge">Closes: --:--</span>
+          <span id="syncPill" class="sync-pill" onclick="manualFlushSyncQueue()" title="Tap to Sync">
+            <i class="fas fa-check-circle"></i> Synced
+          </span>
         </div>
       </div>
 
-      <div style="flex:1; text-align:right;">
+      <div class="header-side-slot text-end">
         <button class="header-icon-btn" onclick="performLogout()" aria-label="Logout" title="Logout">
           <i class="fas fa-power-off"></i>
         </button>
@@ -1294,6 +1356,9 @@
           </div>
           <div class="d-flex align-items-center gap-2 mt-1">
             <span class="badge bg-light text-dark rounded-pill" id="cachedCountBadge" style="font-size:0.68rem;">0 Students</span>
+            <span id="scannerSyncBadge" class="sync-pill" style="font-size:0.66rem; padding:2px 8px;" onclick="manualFlushSyncQueue()">
+              <i class="fas fa-check-circle"></i> Synced
+            </span>
           </div>
         </div>
         <div class="d-flex align-items-center gap-2 flex-shrink-0">
@@ -1320,6 +1385,8 @@
         </button>
       </div>
 
+      <video id="nativeCamVideo" class="hidden" playsinline muted autoplay></video>
+      <div id="nativeScanGuide" class="native-scan-guide hidden"></div>
       <div id="reader"></div>
 
       <!-- STUDENT DETAILS OVERLAY ON TOP OF CAMERA -->
@@ -1461,6 +1528,14 @@
           </span>
           <i class="fas fa-chevron-right small text-muted"></i>
         </a>
+
+        <a href="javascript:void(0)" class="side-menu-link" onclick="manualFlushSyncQueue()">
+          <span class="d-flex align-items-center gap-3">
+            <span class="side-icon-pill"><i class="fas fa-sync-alt"></i></span>
+            <span>Sync Pending Data</span>
+          </span>
+          <span id="sideSyncCount" class="badge bg-success rounded-pill">0</span>
+        </a>
       </div>
 
       <div class="p-3 border-top">
@@ -1501,7 +1576,7 @@
 
   <script>
     // =========================================================================
-    // 1. SUPABASE CONFIGURATION
+    // 1. SUPABASE CONFIGURATION & CACHE KEYS
     // =========================================================================
     const SUPABASE_URL = "https://mhbsvgqmwcsttqkzdmjc.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_IMYB4RCSNqQS44h8NHftxQ_2Cu-xBpC";
@@ -1510,6 +1585,9 @@
     const BUCKET_EMPLOYEES = "Employees Pictures";
     const BUCKET_INSTITUTE = "Institution Data";
     const TIME_ZONE = "Asia/Karachi";
+
+    const CACHE_INST_KEY = "ex_inst_cache_v1";
+    const SYNC_QUEUE_KEY = "ex_sync_queue_v1";
 
     let supabaseClient = null;
 
@@ -1531,6 +1609,10 @@
     // Timers & Scanner State
     let html5QrCode = null;
     let isScannerRunning = false;
+    let nativeStream = null;
+    let nativeDetector = null;
+    let nativeScanRaf = null;
+    let isNativeMode = false;
     let currentFacingMode = "environment";
     let scanLock = false;
     let lastScannedText = "";
@@ -1538,6 +1620,8 @@
     let appCloseSeconds = 0;
     let appTimerInterval = null;
     let earlyTimerInterval = null;
+    let isSyncingQueue = false;
+    let syncTimerInterval = null;
 
     const classRank = {
       "play group": 1, "pg": 1, "nursery": 2, "nur": 2, "prep": 3, "kg": 4, "k.g": 4,
@@ -1547,8 +1631,14 @@
       "10th": 14, "ten": 14, "10": 14, "ssc": 14, "1st year": 15, "11th": 15, "2nd year": 16, "12th": 16
     };
 
+    const MONTH_NAME_MAP = {
+      jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,
+      may: 5, jun: 6, june: 6, jul: 7, july: 7, aug: 8, august: 8,
+      sep: 9, sept: 9, september: 9, oct: 10, october: 10, nov: 11, november: 11, dec: 12, december: 12
+    };
+
     // =========================================================================
-    // 2. HELPERS & UNIFIED SMART EXAM MATCHER
+    // 2. HELPERS, DATE RECOGNITION & UNIFIED EXAM MATCHER
     // =========================================================================
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -1566,6 +1656,14 @@
 
     function getClassRankVal(clsName) {
       return classRank[normStr(clsName)] || 999;
+    }
+
+    function extractClassNameFromAssignment(item) {
+      const s = String(item || "").trim();
+      if (!s) return "";
+      if (s.includes(" - ")) return s.split(" - ")[0].trim();
+      if (s.includes("(")) return s.split("(")[0].trim();
+      return s;
     }
 
     function isPaperAssignedToUser(clsName, secName, assignedList) {
@@ -1630,15 +1728,21 @@
     async function fetchActiveEnrollmentMap(studentIds) {
       const map = {};
       if (!studentIds || studentIds.length === 0) return map;
+      const chunks = [];
       for (let i = 0; i < studentIds.length; i += 150) {
-        const chunk = studentIds.slice(i, i + 150);
-        const { data: enrollRows, error } = await supabaseClient
-          .from("Student _Enrollment")
-          .select("studentID, studentName, fatherName, status, photo")
-          .in("studentID", chunk);
-        if (error) throw error;
-
-        (enrollRows || []).forEach(e => {
+        chunks.push(studentIds.slice(i, i + 150));
+      }
+      const results = await Promise.all(
+        chunks.map(chunk =>
+          supabaseClient
+            .from("Student _Enrollment")
+            .select("studentID, studentName, fatherName, status, photo")
+            .in("studentID", chunk)
+        )
+      );
+      for (const res of results) {
+        if (res.error) throw res.error;
+        (res.data || []).forEach(e => {
           if (normStr(e.status) !== "active") return;
           const sid = String(e.studentID == null ? "" : e.studentID).trim();
           if (!sid) return;
@@ -1682,13 +1786,17 @@
         hour: "2-digit", minute: "2-digit", hour12: true
       }).format(dateObj);
 
-      const mNoZero = String(parseInt(parts.month, 10));
-      const dNoZero = String(parseInt(parts.day, 10));
+      const monthNum = parseInt(parts.month, 10);
+      const dayNum = parseInt(parts.day, 10);
+      const yearNum = parseInt(parts.year, 10);
 
       return {
         year: parts.year,
         month: parts.month,
         day: parts.day,
+        yearNum,
+        monthNum,
+        dayNum,
         hour24: Number(hour24),
         minute: Number(parts.minute),
         second: Number(parts.second),
@@ -1696,8 +1804,8 @@
         mdy: `${parts.month}/${parts.day}/${parts.year}`,
         dmy: `${parts.day}-${parts.month}-${parts.year}`,
         dmySlash: `${parts.day}/${parts.month}/${parts.year}`,
-        mdyNoZero: `${mNoZero}/${dNoZero}/${parts.year}`,
-        dmyNoZero: `${dNoZero}/${mNoZero}/${parts.year}`,
+        mdyNoZero: `${monthNum}/${dayNum}/${parts.year}`,
+        dmyNoZero: `${dayNum}/${monthNum}/${parts.year}`,
         timeStamp: `${parts.year}-${parts.month}-${parts.day} ${hour24}:${parts.minute}:${parts.second}`,
         time12: fmt12
       };
@@ -1706,7 +1814,22 @@
     function normalizeDateToYMD(val) {
       if (!val) return "";
       const s = String(val).trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      if (/^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(s)) {
+        const m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (m) return `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
+      }
+
+      const dmyNamed = s.match(/^(\d{1,2})[\-\/\s]+([A-Za-z]+)[\-\/\s,]+(\d{4})$/);
+      if (dmyNamed) {
+        const mn = MONTH_NAME_MAP[dmyNamed[2].toLowerCase()];
+        if (mn) return `${dmyNamed[3]}-${String(mn).padStart(2, "0")}-${String(dmyNamed[1]).padStart(2, "0")}`;
+      }
+
+      const mdyNamed = s.match(/^([A-Za-z]+)[\-\/\s]+(\d{1,2})[\-\/\s,]+(\d{4})$/);
+      if (mdyNamed) {
+        const mn = MONTH_NAME_MAP[mdyNamed[1].toLowerCase()];
+        if (mn) return `${mdyNamed[3]}-${String(mn).padStart(2, "0")}-${String(mdyNamed[2]).padStart(2, "0")}`;
+      }
 
       const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
       if (slashMatch) {
@@ -1722,23 +1845,69 @@
       return s;
     }
 
+    // Universal Date Detector for Student_Attendance_Sheet (recognizes ALL possible date formats from any app!)
+    function matchesKarachiTodayUniversal(rawVal, kp = getKarachiParts()) {
+      if (!rawVal) return false;
+      const s = String(rawVal).trim();
+      if (!s) return false;
+
+      // 1. YYYY-MM-DD or YYYY/MM/DD (including ISO timestamps)
+      const ymdMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (ymdMatch) {
+        return Number(ymdMatch[1]) === kp.yearNum &&
+               Number(ymdMatch[2]) === kp.monthNum &&
+               Number(ymdMatch[3]) === kp.dayNum;
+      }
+
+      // 2. Named Month formats (e.g. 25-Apr-2026, Apr 25, 2026, 25 April 2026)
+      const dmyNamed = s.match(/^(\d{1,2})[\-\/\s]+([A-Za-z]+)[\-\/\s,]+(\d{2,4})/);
+      if (dmyNamed) {
+        const mn = MONTH_NAME_MAP[dmyNamed[2].toLowerCase()];
+        const yr = dmyNamed[3].length === 2 ? Number("20" + dmyNamed[3]) : Number(dmyNamed[3]);
+        if (mn) return yr === kp.yearNum && mn === kp.monthNum && Number(dmyNamed[1]) === kp.dayNum;
+      }
+      const mdyNamed = s.match(/^([A-Za-z]+)[\-\/\s]+(\d{1,2})[\-\/\s,]+(\d{2,4})/);
+      if (mdyNamed) {
+        const mn = MONTH_NAME_MAP[mdyNamed[1].toLowerCase()];
+        const yr = mdyNamed[3].length === 2 ? Number("20" + mdyNamed[3]) : Number(mdyNamed[3]);
+        if (mn) return yr === kp.yearNum && mn === kp.monthNum && Number(mdyNamed[2]) === kp.dayNum;
+      }
+
+      // 3. Numeric DD/MM/YYYY, MM/DD/YYYY, D-M-YYYY, M-D-YY etc.
+      const numMatch = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})(?:\s|$)/);
+      if (numMatch) {
+        const a = Number(numMatch[1]);
+        const b = Number(numMatch[2]);
+        const yr = numMatch[3].length === 2 ? Number("20" + numMatch[3]) : Number(numMatch[3]);
+        if (yr !== kp.yearNum) return false;
+        if (a > 12) return b === kp.monthNum && a === kp.dayNum; // DD/MM
+        if (b > 12) return a === kp.monthNum && b === kp.dayNum; // MM/DD
+        // If both <= 12, accept either MM/DD or DD/MM matching today
+        return (a === kp.monthNum && b === kp.dayNum) || (a === kp.dayNum && b === kp.monthNum);
+      }
+
+      // 4. Native JS Date parse fallback
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return getKarachiParts(d).ymd === kp.ymd;
+      }
+      return false;
+    }
+
     function isTodayAttendanceRow(row, kp = getKarachiParts()) {
-      const ad = String(row.attn_date || "").trim();
-      const ts = String(row.timestamp || "").trim();
-      if (ad) {
-        if (
-          ad === kp.ymd ||
-          ad === kp.mdy ||
-          ad === kp.dmy ||
-          ad === kp.dmySlash ||
-          ad === kp.mdyNoZero ||
-          ad === kp.dmyNoZero ||
-          normalizeDateToYMD(ad) === kp.ymd
-        ) {
-          return true;
+      // Check timestamp first if it is an unambiguous ISO / YYYY-MM-DD date
+      if (row.timestamp && String(row.timestamp).trim() !== "") {
+        if (matchesKarachiTodayUniversal(row.timestamp, kp)) return true;
+        // If timestamp is a clear YYYY-MM-DD for a DIFFERENT day, don't false-positive on ambiguous MM/DD vs DD/MM
+        const tsYmd = String(row.timestamp).trim().match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+        if (tsYmd) {
+          const sameDay = Number(tsYmd[1]) === kp.yearNum && Number(tsYmd[2]) === kp.monthNum && Number(tsYmd[3]) === kp.dayNum;
+          if (!sameDay) return false;
         }
       }
-      if (ts && normalizeDateToYMD(ts) === kp.ymd) return true;
+      if (row.attn_date && matchesKarachiTodayUniversal(row.attn_date, kp)) {
+        return true;
+      }
       return false;
     }
 
@@ -1814,47 +1983,45 @@
       return all;
     }
 
+    // Fetch ALL attendance rows for given student IDs (regardless of date format!) and match today's date in JS
     async function fetchTodaysAttendanceMapForStudents(studentIds) {
       if (!studentIds || studentIds.length === 0) return {};
       const kp = getKarachiParts();
-      const orFilter = [
-        `attn_date.eq.${kp.ymd}`,
-        `attn_date.eq.${kp.mdy}`,
-        `attn_date.eq.${kp.dmy}`,
-        `attn_date.eq.${kp.dmySlash}`,
-        `attn_date.eq.${kp.mdyNoZero}`,
-        `attn_date.eq.${kp.dmyNoZero}`,
-        `timestamp.ilike.${kp.ymd}%`
-      ].join(",");
+      const chunks = [];
+      for (let i = 0; i < studentIds.length; i += 25) {
+        chunks.push(studentIds.slice(i, i + 25));
+      }
+
+      const chunkResults = await Promise.all(
+        chunks.map(chunk =>
+          fetchAllRows(() =>
+            supabaseClient
+              .from("Student_Attendance_Sheet")
+              .select("id, student_id, attn_date, attn_status, timestamp, remarks")
+              .in("student_id", chunk)
+              .order("id", { ascending: false })
+          )
+        )
+      );
 
       const existingMap = {};
-      for (let i = 0; i < studentIds.length; i += 150) {
-        const chunk = studentIds.slice(i, i + 150);
-        const { data, error } = await supabaseClient
-          .from("Student_Attendance_Sheet")
-          .select("id, student_id, attn_date, attn_status, timestamp, remarks")
-          .in("student_id", chunk)
-          .or(orFilter);
-        if (error) throw error;
-
-        (data || []).forEach(row => {
-          if (isTodayAttendanceRow(row, kp)) {
-            const sid = String(row.student_id);
-            if (!existingMap[sid]) {
-              existingMap[sid] = {
-                id: row.id,
-                ids: [row.id],
-                status: row.attn_status || "Marked",
-                remarks: row.remarks || ""
-              };
-            } else {
-              existingMap[sid].ids.push(row.id);
-              existingMap[sid].id = row.id;
-              if (row.remarks) existingMap[sid].remarks = row.remarks;
-            }
+      chunkResults.flat().forEach(row => {
+        if (isTodayAttendanceRow(row, kp)) {
+          const sid = String(row.student_id);
+          if (!existingMap[sid]) {
+            existingMap[sid] = {
+              id: row.id,
+              ids: [row.id],
+              status: row.attn_status || "Marked",
+              remarks: row.remarks || ""
+            };
+          } else {
+            existingMap[sid].ids.push(row.id);
+            existingMap[sid].id = row.id;
+            if (row.remarks) existingMap[sid].remarks = row.remarks;
           }
-        });
-      }
+        }
+      });
       return existingMap;
     }
 
@@ -1869,46 +2036,297 @@
       if (error) throw error;
     }
 
+    // Safe insert with up to 3 retries for concurrent bigint primary-key assignment
     async function insertAttendanceLogsSafe(rows) {
       if (!rows || rows.length === 0) return;
-      const { error } = await supabaseClient.from("Student_Attendance_Sheet").insert(rows);
-      if (!error) return;
 
-      if (error.code === "23502" || (error.message && error.message.toLowerCase().includes('"id"'))) {
+      for (let attempt = 0; attempt < 3; attempt++) {
         const { data: maxRow, error: maxErr } = await supabaseClient
           .from("Student_Attendance_Sheet")
           .select("id")
           .order("id", { ascending: false })
           .limit(1);
         if (maxErr) throw maxErr;
+
         let nextId = (maxRow && maxRow.length > 0 ? Number(maxRow[0].id) : 0) + 1;
-        const rowsWithId = rows.map(r => ({ id: nextId++, ...r }));
-        const { error: retryErr } = await supabaseClient.from("Student_Attendance_Sheet").insert(rowsWithId);
-        if (retryErr) throw retryErr;
-        return;
+        const rowsWithId = rows.map(r => (r.id ? r : { id: nextId++, ...r }));
+
+        const { error } = await supabaseClient.from("Student_Attendance_Sheet").insert(rowsWithId);
+        if (!error) return;
+
+        // If duplicate primary key (23505) from concurrent device, retry with fresh max(id)
+        if (error.code === "23505" && attempt < 2) {
+          continue;
+        }
+        throw error;
       }
-      throw error;
     }
 
     function playBeep() {
       try {
-        if (navigator.vibrate) navigator.vibrate(90);
+        if (navigator.vibrate) navigator.vibrate(75);
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.setValueAtTime(920, ctx.currentTime);
         gain.gain.setValueAtTime(0.08, ctx.currentTime);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.12);
+        osc.stop(ctx.currentTime + 0.1);
       } catch (e) {}
     }
 
     // =========================================================================
-    // 3. APP INITIALIZATION
+    // 2B. OFFLINE / HIGH-SPEED PERSISTENT SYNC QUEUE (ZERO DATA LOSS)
     // =========================================================================
+    function getSyncQueue() {
+      try {
+        const raw = localStorage.getItem(SYNC_QUEUE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSyncQueue(q) {
+      try {
+        localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(q || []));
+      } catch (e) {}
+      updateSyncStatusUI();
+    }
+
+    function enqueueSyncItem(type, payload) {
+      const q = getSyncQueue();
+      q.push({
+        queueId: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        type: type,
+        createdAt: Date.now(),
+        payload: payload
+      });
+      saveSyncQueue(q);
+    }
+
+    function updateSyncStatusUI() {
+      const q = getSyncQueue();
+      const count = q.length;
+      const online = navigator.onLine;
+      const pills = [document.getElementById("syncPill"), document.getElementById("scannerSyncBadge")];
+      const sideBadge = document.getElementById("sideSyncCount");
+
+      if (sideBadge) {
+        sideBadge.innerText = count;
+        sideBadge.className = "badge rounded-pill " + (count > 0 ? "bg-warning text-dark" : "bg-success");
+      }
+
+      pills.forEach(el => {
+        if (!el) return;
+        el.classList.remove("sync-pending", "sync-offline");
+        if (!online) {
+          el.classList.add("sync-offline");
+          el.innerHTML = `<i class="fas fa-wifi"></i> Offline (${count})`;
+        } else if (isSyncingQueue) {
+          el.classList.add("sync-pending");
+          el.innerHTML = `<i class="fas fa-sync fa-spin"></i> Syncing (${count})`;
+        } else if (count > 0) {
+          el.classList.add("sync-pending");
+          el.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Pending: ${count}`;
+        } else {
+          el.innerHTML = `<i class="fas fa-check-circle"></i> Synced`;
+        }
+      });
+    }
+
+    async function manualFlushSyncQueue() {
+      const off = bootstrap.Offcanvas.getInstance(document.getElementById("sideMenu"));
+      if (off) off.hide();
+
+      const before = getSyncQueue().length;
+      if (before === 0) {
+        showPopup("All attendance records are already synced!", "success");
+        return;
+      }
+      if (!navigator.onLine) {
+        showPopup(`You are offline. ${before} record(s) are safely saved on your device and will auto-sync when internet returns.`, "info");
+        return;
+      }
+      await flushSyncQueue(true);
+    }
+
+    async function flushSyncQueue(showFeedback = false) {
+      if (isSyncingQueue) return;
+      if (!navigator.onLine || !supabaseClient) {
+        updateSyncStatusUI();
+        return;
+      }
+
+      let queue = getSyncQueue();
+      if (queue.length === 0) {
+        updateSyncStatusUI();
+        return;
+      }
+
+      isSyncingQueue = true;
+      updateSyncStatusUI();
+
+      let syncedCount = 0;
+      let hadNetworkError = false;
+
+      try {
+        while (queue.length > 0) {
+          if (!navigator.onLine) {
+            hadNetworkError = true;
+            break;
+          }
+          const item = queue[0];
+          let done = false;
+
+          if (item.type === "single_attendance") {
+            const res = await saveAttendanceStrict(item.payload);
+            if (res.success || res.isBusinessStop) {
+              done = true;
+              if (res.success) syncedCount++;
+            } else {
+              hadNetworkError = true;
+            }
+          } else if (item.type === "batch_attendance") {
+            const res = await saveBatchAttendance(item.payload);
+            if (res.success || res.isBusinessStop) {
+              done = true;
+              if (res.success) syncedCount++;
+            } else {
+              hadNetworkError = true;
+            }
+          } else if (item.type === "sheets_entry") {
+            const res = await savePaperSheetsEntryToDb(item.payload);
+            if (res.success || res.isBusinessStop) {
+              done = true;
+              if (res.success) syncedCount++;
+            } else {
+              hadNetworkError = true;
+            }
+          } else {
+            done = true;
+          }
+
+          if (done) {
+            queue.shift();
+            saveSyncQueue(queue);
+          } else {
+            break;
+          }
+        }
+      } catch (err) {
+        hadNetworkError = true;
+        console.warn("Sync paused due to network:", err);
+      }
+
+      isSyncingQueue = false;
+      updateSyncStatusUI();
+
+      if (showFeedback) {
+        const remaining = getSyncQueue().length;
+        if (remaining === 0) {
+          showPopup(`All records synced successfully! (${syncedCount} uploaded)`, "success");
+        } else if (hadNetworkError) {
+          showPopup(`Synced ${syncedCount}. ${remaining} record(s) still pending due to slow/offline network.`, "info");
+        }
+      }
+
+      if (syncedCount > 0 && currentUser && currentUser.name && document.getElementById("scannerModal").style.display !== "flex") {
+        loadDashboard(true);
+      }
+    }
+
+    function applyPendingQueueToPaperStats(papers, stats, sheetsMap) {
+      const queue = getSyncQueue();
+      if (queue.length === 0) return;
+
+      queue.forEach(item => {
+        if (item.type === "single_attendance") {
+          const p = item.payload;
+          const matchPaper = papers.find(mp =>
+            normStr(mp.examName) === normStr(p.examName) &&
+            normStr(mp.class) === normStr(p.class) &&
+            normStr(mp.section) === normStr(p.section) &&
+            normStr(mp.subject) === normStr(p.subject)
+          );
+          if (matchPaper && stats[matchPaper.key]) {
+            const st = stats[matchPaper.key];
+            if (st.Pending > 0) st.Pending--;
+            if (p.status === "Present") st.P++;
+            else if (p.status === "Absent") st.A++;
+            else if (p.status === "Late") st.L++;
+          }
+        } else if (item.type === "batch_attendance") {
+          const arr = item.payload || [];
+          arr.forEach(p => {
+            const matchPaper = papers.find(mp =>
+              normStr(mp.examName) === normStr(p.examName) &&
+              normStr(mp.class) === normStr(p.class) &&
+              normStr(mp.section) === normStr(p.section) &&
+              normStr(mp.subject) === normStr(p.subject)
+            );
+            if (matchPaper && stats[matchPaper.key]) {
+              const st = stats[matchPaper.key];
+              if (st.Pending > 0) st.Pending--;
+              if (p.status === "Present") st.P++;
+              else if (p.status === "Absent") st.A++;
+              else if (p.status === "Late") st.L++;
+            }
+          });
+        } else if (item.type === "sheets_entry") {
+          const p = item.payload;
+          const matchPaper = papers.find(mp =>
+            normStr(mp.examName) === normStr(p.exam_name) &&
+            normStr(mp.class) === normStr(p.class) &&
+            normStr(mp.section) === normStr(p.section) &&
+            normStr(mp.subject) === normStr(p.subject_name)
+          );
+          if (matchPaper) {
+            sheetsMap[matchPaper.key] = p;
+          }
+        }
+      });
+    }
+
+    function applyPendingQueueToCachedStudents(students, paper) {
+      const queue = getSyncQueue();
+      if (queue.length === 0) return;
+
+      const applyOne = (p) => {
+        if (
+          normStr(p.examName) !== normStr(paper.examName) ||
+          normStr(p.class) !== normStr(paper.class) ||
+          normStr(p.section) !== normStr(paper.section) ||
+          normStr(p.subject) !== normStr(paper.subject)
+        ) return;
+
+        const stu = students.find(s => String(s.studentId) === String(p.studentId) || String(s.rollNo) === String(p.rollNo));
+        if (stu && !stu.currentStatus) {
+          stu.currentStatus = p.status;
+        }
+      };
+
+      queue.forEach(item => {
+        if (item.type === "single_attendance") applyOne(item.payload);
+        else if (item.type === "batch_attendance") (item.payload || []).forEach(applyOne);
+      });
+    }
+
+    // =========================================================================
+    // 3. APP INITIALIZATION (INSTANT CACHE + BACKGROUND REFRESH)
+    // =========================================================================
+    window.addEventListener("online", () => {
+      updateSyncStatusUI();
+      flushSyncQueue(false);
+    });
+    window.addEventListener("offline", () => {
+      updateSyncStatusUI();
+    });
+
     window.onload = async function () {
       document.getElementById("cnic").addEventListener("input", formatCnic);
       if (localStorage.getItem("ex_cnic")) {
@@ -1918,15 +2336,36 @@
       }
 
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      updateSyncStatusUI();
+
+      // Auto-sync background timer every 12 seconds
+      if (syncTimerInterval) clearInterval(syncTimerInterval);
+      syncTimerInterval = setInterval(() => {
+        if (navigator.onLine && getSyncQueue().length > 0) {
+          flushSyncQueue(false);
+        }
+      }, 12000);
+
+      // Instant render from Institute cache (0ms!)
+      try {
+        const cachedInst = localStorage.getItem(CACHE_INST_KEY);
+        if (cachedInst) {
+          initInstituteUI(JSON.parse(cachedInst));
+        }
+      } catch (e) {}
 
       try {
         const inst = await getInstituteData();
+        if (inst) {
+          try { localStorage.setItem(CACHE_INST_KEY, JSON.stringify(inst)); } catch (e) {}
+        }
         initInstituteUI(inst);
       } catch (err) {
         console.error(err);
         document.getElementById("loader").classList.add("hidden");
-        document.getElementById("loginSchoolName").innerText = "Exam Attendance Portal";
-        showPopup("Connection error: " + (err.message || err), "error");
+        if (!document.getElementById("loginSchoolName").innerText || document.getElementById("loginSchoolName").innerText === "Loading Institute...") {
+          document.getElementById("loginSchoolName").innerText = "Exam Attendance Portal";
+        }
       }
     };
 
@@ -2230,6 +2669,7 @@
 
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("mainApp").classList.remove("hidden");
+      updateSyncStatusUI();
 
       if (res.accessState === "EXPIRED") {
         document.getElementById("dashLoader").classList.add("hidden");
@@ -2248,9 +2688,10 @@
       }
 
       startAppTimer();
-      document.getElementById("dashLoader").classList.remove("hidden");
-      document.getElementById("paperList").classList.add("hidden");
       loadDashboard();
+      if (navigator.onLine && getSyncQueue().length > 0) {
+        flushSyncQueue(false);
+      }
     }
 
     function startAppTimer() {
@@ -2272,13 +2713,16 @@
       }, 1000);
     }
 
-    function performLogout() {
+    async function performLogout() {
+      if (navigator.onLine && getSyncQueue().length > 0) {
+        await flushSyncQueue(false);
+      }
       if (appTimerInterval) clearInterval(appTimerInterval);
       if (earlyTimerInterval) clearInterval(earlyTimerInterval);
       const tlModal = bootstrap.Modal.getInstance(document.getElementById("timeLockModal"));
       if (tlModal) tlModal.hide();
 
-      closeScanner(true);
+      await closeScanner(true);
       currentUser = {};
       cachedStudents = [];
       selectedPaper = null;
@@ -2367,17 +2811,62 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD (UNIFIED SMART EXAM MATCHER, CLASS-SECTION GROUPED)
+    // 5. FAST DASHBOARD (INSTANT LOCAL CACHE + LIVE REFRESH)
     // =========================================================================
-    async function loadDashboard() {
+    function getDashCacheKey() {
+      return `ex_dash_cache_${currentUser.cnic || "u"}_${getKarachiParts().ymd}`;
+    }
+
+    function saveDashCache(data) {
+      try {
+        localStorage.setItem(getDashCacheKey(), JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    async function loadDashboard(silent = false) {
+      const cacheKey = getDashCacheKey();
+      let renderedFromCache = false;
+
+      if (!silent) {
+        try {
+          const raw = localStorage.getItem(cacheKey);
+          if (raw) {
+            const cached = JSON.parse(raw);
+            if (cached && Array.isArray(cached.papers)) {
+              applyPendingQueueToPaperStats(cached.papers, cached.stats || {}, cached.sheetsMap || {});
+              renderDashboard(cached);
+              renderedFromCache = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!renderedFromCache && !silent) {
+        document.getElementById("dashLoader").classList.remove("hidden");
+        document.getElementById("paperList").classList.add("hidden");
+      }
+
+      if (!navigator.onLine) {
+        document.getElementById("dashLoader").classList.add("hidden");
+        if (!renderedFromCache) {
+          document.getElementById("paperList").classList.remove("hidden");
+          showPopup("Offline mode: No cached exams found for today.", "info");
+        }
+        return;
+      }
+
       try {
         const data = await getTodaysExamsAndStats();
+        saveDashCache(data);
+        applyPendingQueueToPaperStats(data.papers, data.stats, data.sheetsMap);
         renderDashboard(data);
       } catch (err) {
         console.error(err);
         document.getElementById("dashLoader").classList.add("hidden");
         document.getElementById("paperList").classList.remove("hidden");
-        showPopup("Failed to load dashboard: " + (err.message || err), "error");
+        if (!renderedFromCache && !silent) {
+          showPopup("Failed to load dashboard: " + (err.message || err), "error");
+        }
       }
     }
 
@@ -2389,9 +2878,12 @@
         return { papers: [], stats: {}, sheetsMap: {}, noAssignedClasses: true };
       }
 
-      const examData = await fetchAllRows(() =>
-        supabaseClient.from("Exam_Date_Sheet").select("*").order("id", { ascending: true })
-      );
+      const assignedClassNames = [...new Set(assignedList.map(extractClassNameFromAssignment).filter(Boolean))];
+      const examData = await fetchAllRows(() => {
+        let q = supabaseClient.from("Exam_Date_Sheet").select("*");
+        if (assignedClassNames.length > 0) q = q.in("class", assignedClassNames);
+        return q.order("id", { ascending: true });
+      });
 
       let papers = [];
       for (const row of examData) {
@@ -2463,6 +2955,7 @@
         papers.forEach(p => {
           const paperRows = filterMarksRowsForPaper(marksData, p);
           const seen = new Set();
+          const paperStudents = [];
 
           paperRows.forEach(row => {
             if (!isValidRollNo(row.roll_no)) return;
@@ -2475,13 +2968,28 @@
             if (seen.has(dk)) return;
             seen.add(dk);
 
-            stats[p.key].TotalCount++;
             const attn = String(row.attendance || "").trim();
+            stats[p.key].TotalCount++;
             if (attn === "Present") stats[p.key].P++;
             else if (attn === "Absent") stats[p.key].A++;
             else if (attn === "Late") stats[p.key].L++;
             else stats[p.key].Pending++;
+
+            paperStudents.push({
+              markRowId: row.id,
+              rollNo: rollStr,
+              studentId: sid,
+              name: enrollObj.name,
+              father: enrollObj.father,
+              photo: enrollObj.photo,
+              currentStatus: attn
+            });
           });
+
+          // Pre-cache student list for instant 0ms scanner opening!
+          try {
+            localStorage.setItem(`ex_stu_cache_${p.key}`, JSON.stringify(paperStudents));
+          } catch (e) {}
         });
 
         if (!sheetsRes.error && sheetsRes.data) {
@@ -2667,84 +3175,144 @@
     }
 
     // =========================================================================
-    // 5B. PAPER SHEETS & ABSENTEE ENTRY
+    // 5B. PAPER SHEETS & ABSENTEE ENTRY (WITH OFFLINE SYNC SUPPORT)
     // =========================================================================
     async function openSheetsEntryModal(idx) {
       const p = todaysPapers[idx];
       if (!p) return;
       currentSheetsTargetPaper = p;
-      currentSheetsExistingId = null;
+      currentSheetsExistingId = p.sheetLog && p.sheetLog.id ? p.sheetLog.id : null;
 
-      document.getElementById("loader").classList.remove("hidden");
-      try {
-        const marksRowsAll = await fetchMarksForPaperSafe(p);
-        const marksRows = filterMarksRowsForPaper(marksRowsAll, p);
+      let absentRolls = [];
+      let existingLog = p.sheetLog || null;
 
-        const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
-        const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
+      if (navigator.onLine) {
+        document.getElementById("loader").classList.remove("hidden");
+        try {
+          const [marksRowsAll, logRes] = await Promise.all([
+            fetchMarksForPaperSafe(p),
+            supabaseClient
+              .from("Exam_Paper_Sheets_Log")
+              .select("*")
+              .eq("exam_name", p.examName)
+              .eq("class", p.class)
+              .eq("section", p.section)
+              .eq("subject_name", p.subject)
+              .eq("paper_date", p.paperDateYMD)
+              .limit(1)
+          ]);
+          const marksRows = filterMarksRowsForPaper(marksRowsAll, p);
+          const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
+          const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
 
-        const absentRolls = [];
-        const seen = new Set();
-        marksRows.forEach(r => {
-          if (!isValidRollNo(r.roll_no)) return;
-          if (!getEnrollObj(activeEnrollMap, r.student_id)) return;
-          const sid = String(r.student_id || "").trim();
-          const rollStr = String(r.roll_no).trim();
-          if (seen.has(sid || rollStr)) return;
-          seen.add(sid || rollStr);
+          const stuListForPending = [];
+          const seen = new Set();
+          marksRows.forEach(r => {
+            if (!isValidRollNo(r.roll_no)) return;
+            if (!getEnrollObj(activeEnrollMap, r.student_id)) return;
+            const sid = String(r.student_id || "").trim();
+            const rollStr = String(r.roll_no).trim();
+            if (seen.has(sid || rollStr)) return;
+            seen.add(sid || rollStr);
 
-          const attn = String(r.attendance || "").trim();
-          if (attn === "Absent" || attn === "") {
-            absentRolls.push(rollStr);
+            stuListForPending.push({
+              rollNo: rollStr,
+              studentId: sid,
+              currentStatus: String(r.attendance || "").trim()
+            });
+          });
+          applyPendingQueueToCachedStudents(stuListForPending, p);
+
+          stuListForPending.forEach(st => {
+            if (st.currentStatus === "Absent" || st.currentStatus === "") {
+              absentRolls.push(st.rollNo);
+            }
+          });
+          if (!logRes.error && logRes.data && logRes.data.length > 0) {
+            existingLog = logRes.data[0];
+            currentSheetsExistingId = existingLog.id;
           }
-        });
-        absentRolls.sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+          document.getElementById("loader").classList.add("hidden");
+        } catch (err) {
+          document.getElementById("loader").classList.add("hidden");
+        }
+      }
 
+      // Offline fallback from cached students
+      if (absentRolls.length === 0 && !navigator.onLine) {
+        try {
+          const raw = localStorage.getItem(`ex_stu_cache_${p.key}`);
+          if (raw) {
+            const stuList = JSON.parse(raw);
+            applyPendingQueueToCachedStudents(stuList, p);
+            stuList.forEach(st => {
+              if (st.currentStatus === "Absent" || st.currentStatus === "") {
+                absentRolls.push(st.rollNo);
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      absentRolls.sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+
+      document.getElementById("seClassSec").innerText = `${p.class} - ${p.section}`;
+      document.getElementById("seExamName").innerText = p.examName;
+      document.getElementById("seSubject").innerText = p.subject;
+      document.getElementById("sePaperDate").innerText = getKarachiParts().dmy;
+      document.getElementById("sePaperTime").innerText = p.time || "--";
+      document.getElementById("seTeacher").innerText = p.teacher || "--";
+
+      document.getElementById("seAbsentCount").innerText = absentRolls.length;
+      document.getElementById("seAbsentRolls").value = absentRolls.length > 0 ? absentRolls.join(", ") : "None";
+
+      if (existingLog) {
+        document.getElementById("seMcqs").value = existingLog.mcqs_sheets != null ? existingLog.mcqs_sheets : "";
+        document.getElementById("sePartBC").value = existingLog.part_bc_sheets != null ? existingLog.part_bc_sheets : "";
+        document.getElementById("seRemarks").value = existingLog.remarks || "";
+        document.getElementById("btnSaveSheets").innerHTML = `<i class="fas fa-sync-alt me-2"></i>Update Paper Sheets Entry`;
+      } else {
+        document.getElementById("seMcqs").value = "";
+        document.getElementById("sePartBC").value = "";
+        document.getElementById("seRemarks").value = "";
+        document.getElementById("btnSaveSheets").innerHTML = `<i class="fas fa-save me-2"></i>Save Paper Sheets Entry`;
+      }
+
+      new bootstrap.Modal(document.getElementById("sheetsEntryModal")).show();
+    }
+
+    async function savePaperSheetsEntryToDb(payload) {
+      try {
         const { data: existingLog, error: logErr } = await supabaseClient
           .from("Exam_Paper_Sheets_Log")
-          .select("*")
-          .eq("exam_name", p.examName)
-          .eq("class", p.class)
-          .eq("section", p.section)
-          .eq("subject_name", p.subject)
-          .eq("paper_date", p.paperDateYMD)
+          .select("id")
+          .eq("exam_name", payload.exam_name)
+          .eq("class", payload.class)
+          .eq("section", payload.section)
+          .eq("subject_name", payload.subject_name)
+          .eq("paper_date", payload.paper_date)
           .limit(1);
-        if (logErr) throw logErr;
-
-        document.getElementById("loader").classList.add("hidden");
-
-        document.getElementById("seClassSec").innerText = `${p.class} - ${p.section}`;
-        document.getElementById("seExamName").innerText = p.examName;
-        document.getElementById("seSubject").innerText = p.subject;
-        document.getElementById("sePaperDate").innerText = getKarachiParts().dmy;
-        document.getElementById("sePaperTime").innerText = p.time || "--";
-        document.getElementById("seTeacher").innerText = p.teacher || "--";
-
-        document.getElementById("seAbsentCount").innerText = absentRolls.length;
-        document.getElementById("seAbsentRolls").value = absentRolls.length > 0 ? absentRolls.join(", ") : "None";
+        if (logErr) return { success: false, message: logErr.message };
 
         if (existingLog && existingLog.length > 0) {
-          const ex = existingLog[0];
-          currentSheetsExistingId = ex.id;
-          document.getElementById("seMcqs").value = ex.mcqs_sheets != null ? ex.mcqs_sheets : "";
-          document.getElementById("sePartBC").value = ex.part_bc_sheets != null ? ex.part_bc_sheets : "";
-          document.getElementById("seRemarks").value = ex.remarks || "";
-          document.getElementById("btnSaveSheets").innerHTML = `<i class="fas fa-sync-alt me-2"></i>Update Paper Sheets Entry`;
+          const { error } = await supabaseClient
+            .from("Exam_Paper_Sheets_Log")
+            .update(payload)
+            .eq("id", existingLog[0].id);
+          if (error) return { success: false, message: error.message };
         } else {
-          document.getElementById("seMcqs").value = "";
-          document.getElementById("sePartBC").value = "";
-          document.getElementById("seRemarks").value = "";
-          document.getElementById("btnSaveSheets").innerHTML = `<i class="fas fa-save me-2"></i>Save Paper Sheets Entry`;
+          const { error } = await supabaseClient
+            .from("Exam_Paper_Sheets_Log")
+            .insert([payload]);
+          if (error) return { success: false, message: error.message };
         }
-
-        new bootstrap.Modal(document.getElementById("sheetsEntryModal")).show();
+        return { success: true };
       } catch (err) {
-        document.getElementById("loader").classList.add("hidden");
-        showPopup("Error preparing sheets entry: " + (err.message || err), "error");
+        return { success: false, message: err.message || String(err) };
       }
     }
 
-    async function savePaperSheetsEntry() {
+    function savePaperSheetsEntry() {
       if (!currentSheetsTargetPaper) return;
       const mcqsRaw = document.getElementById("seMcqs").value.trim();
       const partBCRaw = document.getElementById("sePartBC").value.trim();
@@ -2788,30 +3356,14 @@
         time_stamp: kp.timeStamp
       };
 
-      document.getElementById("loader").classList.remove("hidden");
-      try {
-        if (currentSheetsExistingId) {
-          const { error } = await supabaseClient
-            .from("Exam_Paper_Sheets_Log")
-            .update(payload)
-            .eq("id", currentSheetsExistingId);
-          if (error) throw error;
-        } else {
-          const { error } = await supabaseClient
-            .from("Exam_Paper_Sheets_Log")
-            .insert([payload]);
-          if (error) throw error;
-        }
+      enqueueSyncItem("sheets_entry", payload);
+      lastSheetsMap[p.key] = payload;
+      renderPaperCardsOnly();
 
-        document.getElementById("loader").classList.add("hidden");
-        const mInst = bootstrap.Modal.getInstance(document.getElementById("sheetsEntryModal"));
-        if (mInst) mInst.hide();
-        showPopup("Paper Sheets & Absentee Entry Saved Successfully!", "success");
-        loadDashboard();
-      } catch (err) {
-        document.getElementById("loader").classList.add("hidden");
-        showPopup("Save Error: " + (err.message || err), "error");
-      }
+      const mInst = bootstrap.Modal.getInstance(document.getElementById("sheetsEntryModal"));
+      if (mInst) mInst.hide();
+      showPopup(navigator.onLine ? "Paper Sheets Entry Saved & Syncing!" : "Saved Offline! Will auto-sync when online.", "success");
+      flushSyncQueue(false);
     }
 
     function navTo(page) {
@@ -2929,42 +3481,55 @@
     }
 
     // =========================================================================
-    // 6. STUDENT LIST (UNIFIED SAFE MATCHING -> ALWAYS MATCHES CARD STATS)
+    // 6. STUDENT LIST (CACHE + LIVE SYNC)
     // =========================================================================
     async function getStudentListFromSupabase(status, examContext) {
-      const marksRowsAll = await fetchMarksForPaperSafe(examContext);
-      const marksRows = filterMarksRowsForPaper(marksRowsAll, examContext);
+      let list = [];
+      if (navigator.onLine) {
+        const marksRowsAll = await fetchMarksForPaperSafe(examContext);
+        const marksRows = filterMarksRowsForPaper(marksRowsAll, examContext);
 
-      const filtered = marksRows.filter(row => {
-        if (!isValidRollNo(row.roll_no)) return false;
-        const attn = String(row.attendance || "").trim();
-        if (status === "Pending") return attn === "";
-        return attn === status;
-      });
+        const allValidRows = marksRows.filter(row => isValidRollNo(row.roll_no));
+        const studentIds = [...new Set(allValidRows.map(r => r.student_id).filter(Boolean))];
+        const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
 
-      if (filtered.length === 0) return [];
+        const fullList = [];
+        const seen = new Set();
+        allValidRows.forEach(r => {
+          const enrollObj = getEnrollObj(activeEnrollMap, r.student_id);
+          if (enrollObj) {
+            const sid = String(r.student_id || "").trim();
+            const rollStr = String(r.roll_no).trim();
+            if (seen.has(sid || rollStr)) return;
+            seen.add(sid || rollStr);
+            fullList.push({
+              markRowId: r.id,
+              rollNo: rollStr,
+              studentId: sid,
+              name: enrollObj.name,
+              father: enrollObj.father,
+              photo: enrollObj.photo,
+              currentStatus: String(r.attendance || "").trim()
+            });
+          }
+        });
 
-      const studentIds = [...new Set(filtered.map(r => r.student_id).filter(Boolean))];
-      const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
+        try { localStorage.setItem(`ex_stu_cache_${examContext.key}`, JSON.stringify(fullList)); } catch (e) {}
+        applyPendingQueueToCachedStudents(fullList, examContext);
 
-      const list = [];
-      const seen = new Set();
-      filtered.forEach(r => {
-        const enrollObj = getEnrollObj(activeEnrollMap, r.student_id);
-        if (enrollObj) {
-          const sid = String(r.student_id || "").trim();
-          const rollStr = String(r.roll_no).trim();
-          if (seen.has(sid || rollStr)) return;
-          seen.add(sid || rollStr);
-          list.push({
-            roll: rollStr,
-            id: sid,
-            name: enrollObj.name,
-            father: enrollObj.father,
-            photo: enrollObj.photo
-          });
+        list = fullList
+          .filter(s => status === "Pending" ? s.currentStatus === "" : s.currentStatus === status)
+          .map(s => ({ roll: s.rollNo, id: s.studentId, name: s.name, father: s.father, photo: s.photo, markRowId: s.markRowId }));
+      } else {
+        const raw = localStorage.getItem(`ex_stu_cache_${examContext.key}`);
+        if (raw) {
+          const fullList = JSON.parse(raw);
+          applyPendingQueueToCachedStudents(fullList, examContext);
+          list = fullList
+            .filter(s => status === "Pending" ? s.currentStatus === "" : s.currentStatus === status)
+            .map(s => ({ roll: s.rollNo, id: s.studentId, name: s.name, father: s.father, photo: s.photo, markRowId: s.markRowId }));
         }
-      });
+      }
 
       list.sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
       return list;
@@ -3067,7 +3632,7 @@
       }
     }
 
-    async function submitBatch() {
+    function submitBatch() {
       const payloads = currentPendingList.map(r => {
         const chosenStatus = batchMarks[r.roll];
         const finalStatus = chosenStatus || "Present";
@@ -3076,6 +3641,7 @@
         const finalRemark = typedRemark || (!chosenStatus && finalStatus === "Present" ? "Auto Present" : "");
 
         return {
+          markRowId: r.markRowId || null,
           rollNo: r.roll,
           studentId: r.id,
           status: finalStatus,
@@ -3092,26 +3658,26 @@
         };
       });
 
-      document.getElementById("loader").classList.remove("hidden");
-      try {
-        const res = await saveBatchAttendance(payloads);
-        document.getElementById("loader").classList.add("hidden");
-        if (res.success) {
-          const modalInst = bootstrap.Modal.getInstance(document.getElementById("listModal"));
-          if (modalInst) modalInst.hide();
-          if (res.skipped > 0) {
-            showPopup(`Saved in Marks Sheet: ${res.updated} | Already Marked in Marks Sheet: ${res.skipped}`, "info");
-          } else {
-            showPopup("Batch Attendance Saved!", "success");
-          }
-          loadDashboard();
-        } else {
-          showPopup(res.message, "error");
-        }
-      } catch (err) {
-        document.getElementById("loader").classList.add("hidden");
-        showPopup("Error: " + (err.message || err), "error");
+      if (payloads.length === 0) return;
+
+      // Instant local update + persistent sync queue
+      enqueueSyncItem("batch_attendance", payloads);
+
+      const st = lastDashStats[selectedPaper.key];
+      if (st) {
+        payloads.forEach(p => {
+          if (st.Pending > 0) st.Pending--;
+          if (p.status === "Present") st.P++;
+          else if (p.status === "Absent") st.A++;
+          else if (p.status === "Late") st.L++;
+        });
       }
+      renderPaperCardsOnly();
+
+      const modalInst = bootstrap.Modal.getInstance(document.getElementById("listModal"));
+      if (modalInst) modalInst.hide();
+      showPopup(navigator.onLine ? "Batch Attendance Saved & Syncing!" : "Saved Offline! Will auto-sync when online.", "success");
+      flushSyncQueue(false);
     }
 
     async function saveBatchAttendance(payloads) {
@@ -3119,99 +3685,104 @@
       const kp = getKarachiParts();
       const first = payloads[0];
 
-      const marksRowsAll = await fetchMarksForPaperSafe(first);
-      const marksRows = filterMarksRowsForPaper(marksRowsAll, first);
+      try {
+        const marksRowsAll = await fetchMarksForPaperSafe(first);
+        const marksRows = filterMarksRowsForPaper(marksRowsAll, first);
 
-      const markInfoByRoll = {};
-      marksRows.forEach(r => {
-        markInfoByRoll[String(r.roll_no).trim()] = { id: r.id, attendance: r.attendance };
-      });
+        const markInfoByRoll = {};
+        marksRows.forEach(r => {
+          markInfoByRoll[String(r.roll_no).trim()] = { id: r.id, attendance: r.attendance };
+        });
 
-      const allStudentIds = payloads.map(p => Number(p.studentId) || p.studentId);
-      const todayAttnMap = await fetchTodaysAttendanceMapForStudents(allStudentIds);
+        const allStudentIds = payloads.map(p => Number(p.studentId) || p.studentId);
+        const todayAttnMap = await fetchTodaysAttendanceMapForStudents(allStudentIds);
 
-      const groupedMarksUpdates = {};
-      const logsToInsert = [];
-      const existingRemarksUpdates = [];
-      let skipped = 0;
-      let marksUpdatedCount = 0;
+        const groupedMarksUpdates = {};
+        const logsToInsert = [];
+        const existingRemarksUpdates = [];
+        let skipped = 0;
+        let marksUpdatedCount = 0;
 
-      payloads.forEach(p => {
-        const markRow = markInfoByRoll[String(p.rollNo).trim()];
-        const alreadyInMarks = markRow && markRow.attendance && String(markRow.attendance).trim() !== "";
+        payloads.forEach(p => {
+          const markRow = markInfoByRoll[String(p.rollNo).trim()];
+          const alreadyInMarks = markRow && markRow.attendance && String(markRow.attendance).trim() !== "";
 
-        if (!markRow || alreadyInMarks) {
-          skipped++;
-          return;
+          if (!markRow || alreadyInMarks) {
+            skipped++;
+            return;
+          }
+
+          const remarksVal = p.remarks ? String(p.remarks).trim() : "";
+          const groupKey = `${p.status}|||${remarksVal}`;
+          if (!groupedMarksUpdates[groupKey]) {
+            groupedMarksUpdates[groupKey] = { status: p.status, remarks: remarksVal, ids: [] };
+          }
+          groupedMarksUpdates[groupKey].ids.push(markRow.id);
+          marksUpdatedCount++;
+
+          const existingToday = todayAttnMap[String(p.studentId)];
+          if (!existingToday) {
+            logsToInsert.push({
+              student_id: Number(p.studentId) || p.studentId,
+              attn_date: kp.mdy,
+              attn_status: p.status,
+              arrival_time: kp.time12,
+              depart_time: "",
+              session: p.session || "",
+              saveby: p.user || "",
+              timestamp: kp.timeStamp,
+              remarks: remarksVal
+            });
+          } else {
+            const remarkToSync = (p.typedRemark && p.typedRemark.trim() !== "")
+              ? p.typedRemark.trim()
+              : (!existingToday.remarks ? remarksVal : "");
+            if (remarkToSync !== "") {
+              existingRemarksUpdates.push({ ids: existingToday.ids, remarks: remarkToSync });
+            }
+          }
+        });
+
+        if (marksUpdatedCount === 0) {
+          return {
+            success: false,
+            isBusinessStop: true,
+            message: "Duplicate Blocked! Attendance is already marked in Marks Sheet."
+          };
         }
 
-        const remarksVal = p.remarks ? String(p.remarks).trim() : "";
-        const groupKey = `${p.status}|||${remarksVal}`;
-        if (!groupedMarksUpdates[groupKey]) {
-          groupedMarksUpdates[groupKey] = { status: p.status, remarks: remarksVal, ids: [] };
-        }
-        groupedMarksUpdates[groupKey].ids.push(markRow.id);
-        marksUpdatedCount++;
-
-        const existingToday = todayAttnMap[String(p.studentId)];
-        if (!existingToday) {
-          logsToInsert.push({
-            student_id: Number(p.studentId) || p.studentId,
-            attn_date: kp.mdy,
-            attn_status: p.status,
-            arrival_time: kp.time12,
-            depart_time: "",
-            session: p.session || "",
-            saveby: p.user || "",
-            timestamp: kp.timeStamp,
-            remarks: remarksVal
-          });
-        } else {
-          const remarkToSync = (p.typedRemark && p.typedRemark.trim() !== "")
-            ? p.typedRemark.trim()
-            : (!existingToday.remarks ? remarksVal : "");
-          if (remarkToSync !== "") {
-            existingRemarksUpdates.push({ ids: existingToday.ids, remarks: remarkToSync });
+        for (const key of Object.keys(groupedMarksUpdates)) {
+          const grp = groupedMarksUpdates[key];
+          for (let i = 0; i < grp.ids.length; i += 200) {
+            const chunk = grp.ids.slice(i, i + 200);
+            const { error: updErr } = await supabaseClient
+              .from("Exam_Marks_Sheet")
+              .update({
+                attendance: grp.status,
+                attn_date_time: kp.timeStamp,
+                saved_by: first.user,
+                remarks: grp.remarks
+              })
+              .in("id", chunk)
+              .or("attendance.is.null,attendance.eq.");
+            if (updErr) return { success: false, message: updErr.message };
           }
         }
-      });
 
-      if (marksUpdatedCount === 0) {
-        return {
-          success: false,
-          message: "Duplicate Blocked! Attendance is already marked in Marks Sheet."
-        };
-      }
-
-      for (const key of Object.keys(groupedMarksUpdates)) {
-        const grp = groupedMarksUpdates[key];
-        for (let i = 0; i < grp.ids.length; i += 200) {
-          const chunk = grp.ids.slice(i, i + 200);
-          const { error: updErr } = await supabaseClient
-            .from("Exam_Marks_Sheet")
-            .update({
-              attendance: grp.status,
-              attn_date_time: kp.timeStamp,
-              saved_by: first.user,
-              remarks: grp.remarks
-            })
-            .in("id", chunk)
-            .or("attendance.is.null,attendance.eq.");
-          if (updErr) return { success: false, message: updErr.message };
+        if (logsToInsert.length > 0) {
+          await insertAttendanceLogsSafe(logsToInsert);
         }
-      }
 
-      if (logsToInsert.length > 0) {
-        await insertAttendanceLogsSafe(logsToInsert);
-      }
+        if (existingRemarksUpdates.length > 0) {
+          await Promise.all(
+            existingRemarksUpdates.map(item => updateAttendanceRemarksByIds(item.ids, item.remarks))
+          );
+        }
 
-      if (existingRemarksUpdates.length > 0) {
-        await Promise.all(
-          existingRemarksUpdates.map(item => updateAttendanceRemarksByIds(item.ids, item.remarks))
-        );
+        return { success: true, updated: marksUpdatedCount, skipped: skipped };
+      } catch (err) {
+        return { success: false, message: err.message || String(err) };
       }
-
-      return { success: true, updated: marksUpdatedCount, skipped: skipped };
     }
 
     function openMarkModal(id, roll, name, status) {
@@ -3228,7 +3799,7 @@
       if (m) m.hide();
     }
 
-    async function submitManualMark() {
+    function submitManualMark() {
       const reason = document.getElementById("markReason").value.trim();
       const payload = {
         rollNo: tempMarkData.roll,
@@ -3244,27 +3815,16 @@
         session: selectedPaper.session,
         user: currentUser.name
       };
-      document.getElementById("loader").classList.remove("hidden");
       closeMarkModal();
-      try {
-        const res = await saveAttendanceStrict(payload);
-        document.getElementById("loader").classList.add("hidden");
-        if (res.success) {
-          showPopup("Saved!", "success");
-          const row = document.getElementById(`row-${tempMarkData.roll}`);
-          if (row) row.remove();
-          loadDashboard();
-        } else {
-          showPopup(res.message, "error");
-        }
-      } catch (err) {
-        document.getElementById("loader").classList.add("hidden");
-        showPopup(err.message || err, "error");
-      }
+      enqueueSyncItem("single_attendance", payload);
+      const row = document.getElementById(`row-${tempMarkData.roll}`);
+      if (row) row.remove();
+      showPopup("Saved!", "success");
+      flushSyncQueue(false);
     }
 
     // =========================================================================
-    // 7. FULL-SCREEN QR & BARCODE SCANNER + SEAMLESS DUPLICATE REPLACEMENT
+    // 7. ULTRA-FAST NATIVE BARCODE DETECTOR + HTML5-QRCODE FALLBACK
     // =========================================================================
     async function getExamStudentsForCache(examContext) {
       const marksRowsAll = await fetchMarksForPaperSafe(examContext);
@@ -3298,6 +3858,8 @@
         });
       }
 
+      try { localStorage.setItem(`ex_stu_cache_${examContext.key}`, JSON.stringify(studentsList)); } catch (e) {}
+      applyPendingQueueToCachedStudents(studentsList, examContext);
       return { success: true, students: studentsList };
     }
 
@@ -3354,8 +3916,34 @@
     async function loadPaperIntoScanner(paper) {
       document.getElementById("scanClassSec").innerText = `${paper.class}-${paper.section}`;
       document.getElementById("scanSub").innerText = paper.subject;
-      document.getElementById("loader").classList.remove("hidden");
-      document.querySelector(".loader-text").innerText = "Loading Student Data...";
+
+      // Instant load from localStorage cache (0ms!)
+      let loadedFromCache = false;
+      try {
+        const raw = localStorage.getItem(`ex_stu_cache_${paper.key}`);
+        if (raw) {
+          cachedStudents = JSON.parse(raw);
+          applyPendingQueueToCachedStudents(cachedStudents, paper);
+          document.getElementById("cachedCountBadge").innerText = `${cachedStudents.length} Students`;
+          document.getElementById("modeRoll").checked = true;
+          document.getElementById("manualRollNo").value = "";
+          document.getElementById("manualStudentId").value = "";
+          toggleSearchMode();
+          loadedFromCache = true;
+        }
+      } catch (e) {}
+
+      if (!navigator.onLine) {
+        if (!loadedFromCache) {
+          showPopup("Offline mode: No cached student list for this paper.", "error");
+        }
+        return;
+      }
+
+      if (!loadedFromCache) {
+        document.getElementById("loader").classList.remove("hidden");
+        document.querySelector(".loader-text").innerText = "Loading Student Data...";
+      }
 
       try {
         const res = await getExamStudentsForCache(paper);
@@ -3365,17 +3953,19 @@
         if (res.success) {
           cachedStudents = res.students;
           document.getElementById("cachedCountBadge").innerText = `${cachedStudents.length} Students`;
-          document.getElementById("modeRoll").checked = true;
-          document.getElementById("manualRollNo").value = "";
-          document.getElementById("manualStudentId").value = "";
-          toggleSearchMode();
-        } else {
-          showPopup("Could not load student list.", "error");
+          if (!loadedFromCache) {
+            document.getElementById("modeRoll").checked = true;
+            document.getElementById("manualRollNo").value = "";
+            document.getElementById("manualStudentId").value = "";
+            toggleSearchMode();
+          }
         }
       } catch (err) {
         document.getElementById("loader").classList.add("hidden");
         document.querySelector(".loader-text").innerText = "Please Wait...";
-        showPopup("Error loading students: " + (err.message || err), "error");
+        if (!loadedFromCache) {
+          showPopup("Error loading students: " + (err.message || err), "error");
+        }
       }
     }
 
@@ -3409,6 +3999,24 @@
     }
 
     async function stopQrCamera() {
+      if (nativeScanRaf) {
+        cancelAnimationFrame(nativeScanRaf);
+        nativeScanRaf = null;
+      }
+      if (nativeStream) {
+        try {
+          nativeStream.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        nativeStream = null;
+      }
+      const nVid = document.getElementById("nativeCamVideo");
+      if (nVid) {
+        nVid.srcObject = null;
+        nVid.classList.add("hidden");
+      }
+      document.getElementById("nativeScanGuide").classList.add("hidden");
+      isNativeMode = false;
+
       if (html5QrCode && isScannerRunning) {
         try {
           await html5QrCode.stop();
@@ -3434,11 +4042,93 @@
       return list.length > 0 ? list : undefined;
     }
 
+    async function applyContinuousFocus(stream) {
+      try {
+        const track = stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+        if (!track || !track.getCapabilities) return;
+        const caps = track.getCapabilities();
+        if (caps.focusMode && caps.focusMode.includes("continuous")) {
+          await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+        }
+      } catch (e) {}
+    }
+
+    async function startNativeFastCamera() {
+      if (typeof window.BarcodeDetector === "undefined" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return false;
+      }
+
+      try {
+        const supportedFormats = await window.BarcodeDetector.getSupportedFormats();
+        const wanted = ["qr_code", "code_128", "code_39", "code_93", "codabar", "ean_13", "ean_8", "upc_a", "upc_e", "itf", "data_matrix", "aztec"];
+        const usable = wanted.filter(f => supportedFormats.includes(f));
+        if (usable.length === 0) return false;
+
+        nativeDetector = new window.BarcodeDetector({ formats: usable });
+
+        let stream = null;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+        } catch (err1) {
+          currentFacingMode = currentFacingMode === "environment" ? "user" : "environment";
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: currentFacingMode } },
+            audio: false
+          });
+        }
+
+        nativeStream = stream;
+        applyContinuousFocus(stream);
+
+        const video = document.getElementById("nativeCamVideo");
+        document.getElementById("reader").classList.add("hidden");
+        video.classList.remove("hidden");
+        document.getElementById("nativeScanGuide").classList.remove("hidden");
+
+        video.srcObject = stream;
+        await video.play();
+
+        isNativeMode = true;
+        isScannerRunning = true;
+        document.getElementById("camStatusText").innerHTML = `<i class="fas fa-bolt text-warning me-1"></i> Ultra-Fast Scanner Active`;
+
+        let lastDetectRun = 0;
+        const scanLoop = async (ts) => {
+          if (!isNativeMode || !nativeStream) return;
+          if (ts - lastDetectRun >= 65 && video.readyState >= 2) {
+            lastDetectRun = ts;
+            try {
+              const codes = await nativeDetector.detect(video);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                onScanSuccess(codes[0].rawValue, {
+                  result: { format: { formatName: String(codes[0].format || "").toUpperCase() } }
+                });
+              }
+            } catch (e) {}
+          }
+          nativeScanRaf = requestAnimationFrame(scanLoop);
+        };
+        nativeScanRaf = requestAnimationFrame(scanLoop);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     async function startQrCamera() {
       await stopQrCamera();
       const statusEl = document.getElementById("camStatusText");
       statusEl.innerHTML = `<i class="fas fa-circle text-warning me-1"></i> Starting Camera...`;
 
+      // Try hardware-accelerated native BarcodeDetector first for instant scanning
+      const nativeOk = await startNativeFastCamera();
+      if (nativeOk) return;
+
+      // Fallback to high-FPS html5-qrcode
+      document.getElementById("reader").classList.remove("hidden");
       const formatsToSupport = getSupportedScannerFormats();
       html5QrCode = new Html5Qrcode("reader", {
         formatsToSupport: formatsToSupport,
@@ -3447,11 +4137,12 @@
       });
 
       const config = {
-        fps: 15,
+        fps: 25,
+        disableFlip: false,
         qrbox: (viewfinderWidth, viewfinderHeight) => {
           const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
-          const width = Math.max(200, Math.min(340, Math.floor(minEdge * 0.78)));
-          const height = Math.max(150, Math.min(260, Math.floor(minEdge * 0.56)));
+          const width = Math.max(210, Math.min(350, Math.floor(minEdge * 0.80)));
+          const height = Math.max(150, Math.min(260, Math.floor(minEdge * 0.58)));
           return { width, height };
         }
       };
@@ -3479,6 +4170,7 @@
       scanLock = false;
       lastScannedText = "";
       lastScannedTime = 0;
+      updateSyncStatusUI();
       startQrCamera();
     }
 
@@ -3491,7 +4183,7 @@
       scanLock = false;
       lastScannedText = "";
       resetStudentOverlay();
-      document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Ready for Next QR / Barcode`;
+      document.getElementById("camStatusText").innerHTML = `<i class="fas fa-bolt text-warning me-1"></i> Ready for Next Student`;
     }
 
     function parseQrPayload(decodedText) {
@@ -3579,16 +4271,12 @@
       const cleanCode = String(decodedText || "").trim();
       if (!cleanCode) return;
 
-      // Ignore rapid duplicate reads of the exact same card within 2.2 seconds
-      if (cleanCode === lastScannedText && (now - lastScannedTime) < 2200) return;
-      // If an unmarked student card is currently open waiting for user to click Save, don't overwrite
+      if (cleanCode === lastScannedText && (now - lastScannedTime) < 2000) return;
       if (scanLock) return;
 
       lastScannedText = cleanCode;
       lastScannedTime = now;
       playBeep();
-
-      // Immediately clear any previous popup or previous duplicate student card
       closePopup();
 
       const parsed = parseQrPayload(cleanCode);
@@ -3618,7 +4306,7 @@
 
       if (student) {
         document.getElementById("camStatusText").innerHTML =
-          `<i class="fas fa-check-circle text-info me-1"></i> Scanned: Roll ${escapeHtml(student.rollNo)} | ID ${escapeHtml(student.studentId)}`;
+          `<i class="fas fa-check-circle text-info me-1"></i> Roll ${escapeHtml(student.rollNo)} | ID ${escapeHtml(student.studentId)}`;
         renderStudent(student);
       } else {
         resetStudentOverlay();
@@ -3636,7 +4324,7 @@
       selectedPaper = null;
       cachedStudents = [];
       if (!silent && currentUser && currentUser.name) {
-        loadDashboard();
+        loadDashboard(true);
       }
     }
 
@@ -3701,7 +4389,6 @@
       const btnSave = document.getElementById("btnSave");
 
       if (d.currentStatus) {
-        // Duplicate student! Show red warning inside card, hide save, and DO NOT lock camera so next student scans immediately!
         card.classList.add("duplicate-card");
         dupTitle.innerText = `Duplicate! Already Marked as: ${d.currentStatus}`;
         dupBox.classList.remove("hidden");
@@ -3719,83 +4406,92 @@
       card.classList.remove("hidden");
     }
 
+    // Executed by Sync Queue: Updates Exam_Marks_Sheet AND checks Student_Attendance_Sheet across ANY date format!
     async function saveAttendanceStrict(payload) {
       const kp = getKarachiParts();
       const remarksVal = payload.remarks ? String(payload.remarks).trim() : "";
 
-      let targetMarkRow = null;
+      try {
+        let targetMarkRow = null;
 
-      if (payload.markRowId) {
-        const { data: byIdRows, error: byIdErr } = await supabaseClient
+        if (payload.markRowId) {
+          const { data: byIdRows, error: byIdErr } = await supabaseClient
+            .from("Exam_Marks_Sheet")
+            .select("*")
+            .eq("id", payload.markRowId)
+            .limit(1);
+          if (byIdErr) return { success: false, message: byIdErr.message };
+          if (byIdRows && byIdRows.length > 0) targetMarkRow = byIdRows[0];
+        }
+
+        if (!targetMarkRow) {
+          const marksRowsAll = await fetchMarksForPaperSafe(payload);
+          const markCheck = filterMarksRowsForPaper(marksRowsAll, payload).filter(
+            r => String(r.roll_no).trim() === String(payload.rollNo).trim()
+          );
+          if (markCheck.length > 0) targetMarkRow = markCheck[0];
+        }
+
+        if (!targetMarkRow) {
+          return { success: false, isBusinessStop: true, message: "Record not found in Marks Sheet." };
+        }
+
+        const existingMarkAttn = targetMarkRow.attendance;
+        if (existingMarkAttn && String(existingMarkAttn).trim() !== "") {
+          return {
+            success: false,
+            isBusinessStop: true,
+            alreadyStatus: existingMarkAttn,
+            message: `Duplicate Blocked! Attendance already marked in Marks Sheet as: ${existingMarkAttn}`
+          };
+        }
+
+        const { data: updatedRows, error: updErr } = await supabaseClient
           .from("Exam_Marks_Sheet")
-          .select("*")
-          .eq("id", payload.markRowId)
-          .limit(1);
-        if (byIdErr) return { success: false, message: byIdErr.message };
-        if (byIdRows && byIdRows.length > 0) targetMarkRow = byIdRows[0];
+          .update({
+            attendance: payload.status,
+            attn_date_time: payload.timeStamp || kp.timeStamp,
+            saved_by: payload.user,
+            remarks: remarksVal
+          })
+          .eq("id", targetMarkRow.id)
+          .or("attendance.is.null,attendance.eq.")
+          .select("id");
+
+        if (updErr) return { success: false, message: updErr.message };
+        if (!updatedRows || updatedRows.length === 0) {
+          return { success: false, isBusinessStop: true, message: "Duplicate Blocked! Attendance was just marked in Marks Sheet." };
+        }
+
+        // Check Student_Attendance_Sheet for TODAY across ALL date formats before inserting!
+        const todayAttnMap = await fetchTodaysAttendanceMapForStudents([Number(payload.studentId) || payload.studentId]);
+        const existingToday = todayAttnMap[String(payload.studentId)];
+
+        if (!existingToday) {
+          await insertAttendanceLogsSafe([{
+            student_id: Number(payload.studentId) || payload.studentId,
+            attn_date: payload.attnDate || kp.mdy,
+            attn_status: payload.status,
+            arrival_time: payload.arrivalTime || kp.time12,
+            depart_time: "",
+            session: payload.session || "",
+            saveby: payload.user || "",
+            timestamp: payload.timeStamp || kp.timeStamp,
+            remarks: remarksVal
+          }]);
+        } else if (remarksVal !== "" && !existingToday.remarks) {
+          await updateAttendanceRemarksByIds(existingToday.ids, remarksVal);
+        }
+
+        return { success: true };
+      } catch (err) {
+        return { success: false, message: err.message || String(err) };
       }
-
-      if (!targetMarkRow) {
-        const marksRowsAll = await fetchMarksForPaperSafe(payload);
-        const markCheck = filterMarksRowsForPaper(marksRowsAll, payload).filter(
-          r => String(r.roll_no).trim() === String(payload.rollNo).trim()
-        );
-        if (markCheck.length > 0) targetMarkRow = markCheck[0];
-      }
-
-      if (!targetMarkRow) {
-        return { success: false, message: "Record not found in Marks Sheet." };
-      }
-
-      const existingMarkAttn = targetMarkRow.attendance;
-      if (existingMarkAttn && String(existingMarkAttn).trim() !== "") {
-        return {
-          success: false,
-          alreadyStatus: existingMarkAttn,
-          message: `Duplicate Blocked! Attendance already marked in Marks Sheet as: ${existingMarkAttn}`
-        };
-      }
-
-      const { data: updatedRows, error: updErr } = await supabaseClient
-        .from("Exam_Marks_Sheet")
-        .update({
-          attendance: payload.status,
-          attn_date_time: kp.timeStamp,
-          saved_by: payload.user,
-          remarks: remarksVal
-        })
-        .eq("id", targetMarkRow.id)
-        .or("attendance.is.null,attendance.eq.")
-        .select("id");
-
-      if (updErr) return { success: false, message: updErr.message };
-      if (!updatedRows || updatedRows.length === 0) {
-        return { success: false, message: "Duplicate Blocked! Attendance was just marked in Marks Sheet." };
-      }
-
-      const todayAttnMap = await fetchTodaysAttendanceMapForStudents([Number(payload.studentId) || payload.studentId]);
-      const existingToday = todayAttnMap[String(payload.studentId)];
-
-      if (!existingToday) {
-        await insertAttendanceLogsSafe([{
-          student_id: Number(payload.studentId) || payload.studentId,
-          attn_date: kp.mdy,
-          attn_status: payload.status,
-          arrival_time: kp.time12,
-          depart_time: "",
-          session: payload.session || "",
-          saveby: payload.user || "",
-          timestamp: kp.timeStamp,
-          remarks: remarksVal
-        }]);
-      } else if (remarksVal !== "") {
-        await updateAttendanceRemarksByIds(existingToday.ids, remarksVal);
-      }
-
-      return { success: true };
     }
 
-    async function saveAttendance() {
+    // Instant 0ms save via persistent sync queue (zero waiting & zero data loss)
+    function saveAttendance() {
+      const kp = getKarachiParts();
       const payload = {
         markRowId: currentUser.tempMarkRowId || null,
         rollNo: document.getElementById("stuRoll").innerText,
@@ -3809,47 +4505,44 @@
         studentId: currentUser.tempStudentId,
         status: document.getElementById("attnStatus").value,
         remarks: document.getElementById("remarks").value.trim(),
-        user: currentUser.name
+        user: currentUser.name,
+        attnDate: kp.mdy,
+        arrivalTime: kp.time12,
+        timeStamp: kp.timeStamp
       };
 
       const localStu = cachedStudents.find(s => String(s.studentId) === String(payload.studentId));
       if (localStu && localStu.currentStatus && localStu.currentStatus !== "") {
-        localStu.currentStatus = localStu.currentStatus;
         renderStudent(localStu);
         return;
       }
 
-      const btn = document.getElementById("btnSave");
-      btn.innerText = "Saving...";
-      btn.disabled = true;
+      // 1. Save immediately into durable localStorage queue
+      enqueueSyncItem("single_attendance", payload);
 
+      // 2. Update local cache & dashboard stats immediately
+      if (localStu) localStu.currentStatus = payload.status;
       try {
-        const res = await saveAttendanceStrict(payload);
-        btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Save Attendance';
-        btn.disabled = false;
+        localStorage.setItem(`ex_stu_cache_${selectedPaper.key}`, JSON.stringify(cachedStudents));
+      } catch (e) {}
 
-        if (res.success) {
-          if (localStu) localStu.currentStatus = payload.status;
-          resetStudentOverlay();
-          document.getElementById("manualRollNo").value = "";
-          document.getElementById("manualStudentId").value = "";
-          document.getElementById("camStatusText").innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> Saved! Scan Next Student`;
-          scanLock = false;
-        } else {
-          if (res.alreadyStatus && localStu) {
-            localStu.currentStatus = res.alreadyStatus;
-            renderStudent(localStu);
-          } else {
-            showPopup(res.message, "error");
-            scanLock = false;
-          }
-        }
-      } catch (err) {
-        btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Save Attendance';
-        btn.disabled = false;
-        showPopup("Error: " + (err.message || err), "error");
-        scanLock = false;
+      const st = lastDashStats[selectedPaper.key];
+      if (st) {
+        if (st.Pending > 0) st.Pending--;
+        if (payload.status === "Present") st.P++;
+        else if (payload.status === "Late") st.L++;
       }
+
+      // 3. Instantly reset overlay so next student scans immediately with ZERO delay
+      resetStudentOverlay();
+      document.getElementById("manualRollNo").value = "";
+      document.getElementById("manualStudentId").value = "";
+      document.getElementById("camStatusText").innerHTML =
+        `<i class="fas fa-check-circle text-success me-1"></i> Saved Roll ${escapeHtml(payload.rollNo)}! Scan Next`;
+      scanLock = false;
+
+      // 4. Sync in background without blocking camera
+      flushSyncQueue(false);
     }
   </script>
 </body>
