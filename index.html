@@ -1481,7 +1481,7 @@
     };
 
     // =========================================================================
-    // 2. HELPERS & STRICT EXAM MATCHING
+    // 2. HELPERS & UNIFIED SMART EXAM MATCHER
     // =========================================================================
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
@@ -1517,47 +1517,71 @@
       });
     }
 
-    function matchesExamRow(marksRow, paper) {
-      if (normStr(marksRow.exam_name) !== normStr(paper.examName)) return false;
-      if (normStr(marksRow.class) !== normStr(paper.class)) return false;
-      if (normStr(marksRow.section) !== normStr(paper.section)) return false;
-      if (normStr(marksRow.subject_name) !== normStr(paper.subject)) return false;
+    function filterMarksRowsForPaper(marksRows, paper) {
+      let matched = (marksRows || []).filter(row => {
+        if (normStr(row.exam_name) !== normStr(paper.examName)) return false;
+        if (normStr(row.class) !== normStr(paper.class)) return false;
+        if (normStr(row.section) !== normStr(paper.section)) return false;
+        if (normStr(row.subject_name) !== normStr(paper.subject)) return false;
 
-      if (marksRow.session !== undefined && marksRow.session !== null && String(marksRow.session).trim() !== "" && paper.session) {
-        if (normStr(marksRow.session) !== normStr(paper.session)) return false;
+        const mYear = row.exam_year !== undefined ? row.exam_year : row.year;
+        if (paper.examYear && mYear !== undefined) {
+          if (normStr(mYear) !== normStr(paper.examYear)) return false;
+        }
+        return true;
+      });
+
+      if (matched.length === 0) return [];
+
+      if (paper.session) {
+        const sessMatched = matched.filter(r => normStr(r.session) === normStr(paper.session));
+        if (sessMatched.length > 0) matched = sessMatched;
       }
 
-      const mYear = marksRow.exam_year !== undefined ? marksRow.exam_year : marksRow.year;
-      if (mYear !== undefined && mYear !== null && String(mYear).trim() !== "" && paper.examYear) {
-        if (normStr(mYear) !== normStr(paper.examYear)) return false;
+      if (paper.examMonth) {
+        const monthMatched = matched.filter(r => {
+          const mMonth = r.exam_month !== undefined ? r.exam_month : r.month;
+          return normStr(mMonth) === normStr(paper.examMonth);
+        });
+        if (monthMatched.length > 0) matched = monthMatched;
       }
 
-      const mMonth = marksRow.exam_month !== undefined ? marksRow.exam_month : marksRow.month;
-      if (mMonth !== undefined && mMonth !== null && String(mMonth).trim() !== "" && paper.examMonth) {
-        if (normStr(mMonth) !== normStr(paper.examMonth)) return false;
-      }
+      return matched;
+    }
 
-      return true;
+    function isValidRollNo(rollVal) {
+      const r = String(rollVal == null ? "" : rollVal).trim();
+      return r !== "" && r !== "0" && r !== "-" && r.toLowerCase() !== "null";
+    }
+
+    function getEnrollObj(activeEnrollMap, studentIdVal) {
+      const sid = String(studentIdVal == null ? "" : studentIdVal).trim();
+      if (!sid) return null;
+      return activeEnrollMap[sid] || activeEnrollMap[sid.replace(/^0+(?=\d)/, "")] || null;
     }
 
     async function fetchActiveEnrollmentMap(studentIds) {
       const map = {};
       if (!studentIds || studentIds.length === 0) return map;
-      for (let i = 0; i < studentIds.length; i += 500) {
-        const chunk = studentIds.slice(i, i + 500);
+      for (let i = 0; i < studentIds.length; i += 150) {
+        const chunk = studentIds.slice(i, i + 150);
         const { data: enrollRows, error } = await supabaseClient
           .from("Student _Enrollment")
           .select("studentID, studentName, fatherName, status, photo")
-          .in("studentID", chunk)
-          .eq("status", "Active");
+          .in("studentID", chunk);
         if (error) throw error;
 
         (enrollRows || []).forEach(e => {
-          map[String(e.studentID)] = {
+          if (normStr(e.status) !== "active") return;
+          const sid = String(e.studentID == null ? "" : e.studentID).trim();
+          if (!sid) return;
+          const obj = {
             name: e.studentName || "",
             father: e.fatherName || "",
             photo: resolveBucketUrl(BUCKET_STUDENTS, e.photo)
           };
+          map[sid] = obj;
+          map[sid.replace(/^0+(?=\d)/, "")] = obj;
         });
       }
       return map;
@@ -1725,8 +1749,8 @@
       ].join(",");
 
       const existingMap = {};
-      for (let i = 0; i < studentIds.length; i += 200) {
-        const chunk = studentIds.slice(i, i + 200);
+      for (let i = 0; i < studentIds.length; i += 150) {
+        const chunk = studentIds.slice(i, i + 150);
         const { data, error } = await supabaseClient
           .from("Student_Attendance_Sheet")
           .select("id, student_id, attn_date, attn_status, timestamp, remarks")
@@ -2264,7 +2288,7 @@
     }
 
     // =========================================================================
-    // 5. DASHBOARD (EXACT EXAM + ACTIVE + ROLL-NO FILTERED STATS, CLASS-SECTION GROUPED)
+    // 5. DASHBOARD (UNIFIED SMART EXAM MATCHER, CLASS-SECTION GROUPED)
     // =========================================================================
     async function loadDashboard() {
       try {
@@ -2331,24 +2355,26 @@
       let stats = {};
       let sheetsMap = {};
       papers.forEach(p => {
-        stats[p.key] = { P: 0, A: 0, L: 0, Pending: 0, TotalCount: 0, seenStudents: new Set() };
+        stats[p.key] = { P: 0, A: 0, L: 0, Pending: 0, TotalCount: 0 };
       });
 
       if (papers.length > 0) {
         const examNames = [...new Set(papers.map(p => p.examName).filter(Boolean))];
         const classes = [...new Set(papers.map(p => p.class).filter(Boolean))];
         const sections = [...new Set(papers.map(p => p.section).filter(Boolean))];
+        const examYears = [...new Set(papers.map(p => p.examYear).filter(v => v !== "" && v != null))];
 
         const [marksData, sheetsRes] = await Promise.all([
-          fetchAllRows(() =>
-            supabaseClient
+          fetchAllRows(() => {
+            let q = supabaseClient
               .from("Exam_Marks_Sheet")
               .select("*")
               .in("exam_name", examNames)
               .in("class", classes)
-              .in("section", sections)
-              .order("id", { ascending: true })
-          ),
+              .in("section", sections);
+            if (examYears.length > 0) q = q.in("exam_year", examYears);
+            return q.order("id", { ascending: true });
+          }),
           supabaseClient
             .from("Exam_Paper_Sheets_Log")
             .select("*")
@@ -2359,27 +2385,29 @@
         const allStudentIds = [...new Set(marksData.map(r => r.student_id).filter(Boolean))];
         const activeEnrollMap = await fetchActiveEnrollmentMap(allStudentIds);
 
-        for (const row of marksData) {
-          const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
-          if (!rollStr) continue;
+        papers.forEach(p => {
+          const paperRows = filterMarksRowsForPaper(marksData, p);
+          const seen = new Set();
 
-          const sid = String(row.student_id || "").trim();
-          if (!activeEnrollMap[sid]) continue;
+          paperRows.forEach(row => {
+            if (!isValidRollNo(row.roll_no)) return;
+            const enrollObj = getEnrollObj(activeEnrollMap, row.student_id);
+            if (!enrollObj) return;
 
-          const matchPaper = papers.find(p => matchesExamRow(row, p));
-          if (!matchPaper) continue;
+            const sid = String(row.student_id || "").trim();
+            const rollStr = String(row.roll_no).trim();
+            const dk = sid || rollStr;
+            if (seen.has(dk)) return;
+            seen.add(dk);
 
-          const dedupKey = sid || rollStr;
-          if (stats[matchPaper.key].seenStudents.has(dedupKey)) continue;
-          stats[matchPaper.key].seenStudents.add(dedupKey);
-
-          stats[matchPaper.key].TotalCount++;
-          const attn = String(row.attendance || "").trim();
-          if (attn === "Present") stats[matchPaper.key].P++;
-          else if (attn === "Absent") stats[matchPaper.key].A++;
-          else if (attn === "Late") stats[matchPaper.key].L++;
-          else stats[matchPaper.key].Pending++;
-        }
+            stats[p.key].TotalCount++;
+            const attn = String(row.attendance || "").trim();
+            if (attn === "Present") stats[p.key].P++;
+            else if (attn === "Absent") stats[p.key].A++;
+            else if (attn === "Late") stats[p.key].L++;
+            else stats[p.key].Pending++;
+          });
+        });
 
         if (!sheetsRes.error && sheetsRes.data) {
           sheetsRes.data.forEach(s => {
@@ -2574,17 +2602,18 @@
 
       document.getElementById("loader").classList.remove("hidden");
       try {
-        const marksRowsAll = await fetchAllRows(() =>
-          supabaseClient
+        const marksRowsAll = await fetchAllRows(() => {
+          let q = supabaseClient
             .from("Exam_Marks_Sheet")
             .select("*")
             .eq("class", p.class)
             .eq("section", p.section)
             .eq("exam_name", p.examName)
-            .eq("subject_name", p.subject)
-            .order("id", { ascending: true })
-        );
-        const marksRows = marksRowsAll.filter(r => matchesExamRow(r, p));
+            .eq("subject_name", p.subject);
+          if (p.examYear) q = q.eq("exam_year", p.examYear);
+          return q.order("id", { ascending: true });
+        });
+        const marksRows = filterMarksRowsForPaper(marksRowsAll, p);
 
         const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
         const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
@@ -2592,10 +2621,10 @@
         const absentRolls = [];
         const seen = new Set();
         marksRows.forEach(r => {
-          const rollStr = String(r.roll_no == null ? "" : r.roll_no).trim();
-          if (!rollStr) return;
+          if (!isValidRollNo(r.roll_no)) return;
+          if (!getEnrollObj(activeEnrollMap, r.student_id)) return;
           const sid = String(r.student_id || "").trim();
-          if (!activeEnrollMap[sid]) return;
+          const rollStr = String(r.roll_no).trim();
           if (seen.has(sid || rollStr)) return;
           seen.add(sid || rollStr);
 
@@ -2726,7 +2755,7 @@
       if (page === "home") closeScanner();
     }
 
-    // --- DATE SHEET (WITH TOTAL STUDENTS PER CLASS-SECTION) ---
+    // --- DATE SHEET (WITH EXACT TOTAL STUDENTS PER CLASS-SECTION) ---
     function openDateSheet() {
       const off = bootstrap.Offcanvas.getInstance(document.getElementById("sideMenu"));
       if (off) off.hide();
@@ -2768,32 +2797,32 @@
           const examNames = [...new Set(schedule.map(s => s.examName).filter(Boolean))];
           const classes = [...new Set(schedule.map(s => s.class).filter(Boolean))];
           const sections = [...new Set(schedule.map(s => s.section).filter(Boolean))];
+          const examYears = [...new Set(schedule.map(s => s.examYear).filter(v => v !== "" && v != null))];
 
-          const marksData = await fetchAllRows(() =>
-            supabaseClient
+          const marksData = await fetchAllRows(() => {
+            let q = supabaseClient
               .from("Exam_Marks_Sheet")
               .select("*")
               .in("exam_name", examNames)
               .in("class", classes)
-              .in("section", sections)
-              .order("id", { ascending: true })
-          );
+              .in("section", sections);
+            if (examYears.length > 0) q = q.in("exam_year", examYears);
+            return q.order("id", { ascending: true });
+          });
 
           const stuIds = [...new Set(marksData.map(r => r.student_id).filter(Boolean))];
           const activeEnrollMap = await fetchActiveEnrollmentMap(stuIds);
 
-          const seenPerPaper = schedule.map(() => new Set());
-          marksData.forEach(row => {
-            const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
-            if (!rollStr) return;
-            const sid = String(row.student_id || "").trim();
-            if (!activeEnrollMap[sid]) return;
-
-            schedule.forEach((p, idx) => {
-              if (!matchesExamRow(row, p)) return;
-              const dk = sid || rollStr;
-              if (seenPerPaper[idx].has(dk)) return;
-              seenPerPaper[idx].add(dk);
+          schedule.forEach(p => {
+            const paperRows = filterMarksRowsForPaper(marksData, p);
+            const seen = new Set();
+            paperRows.forEach(row => {
+              if (!isValidRollNo(row.roll_no)) return;
+              if (!getEnrollObj(activeEnrollMap, row.student_id)) return;
+              const sid = String(row.student_id || "").trim();
+              const dk = sid || String(row.roll_no).trim();
+              if (seen.has(dk)) return;
+              seen.add(dk);
               p.totalStudents++;
             });
           });
@@ -2846,22 +2875,22 @@
     // 6. STUDENT LIST (STRICT EXAM + ACTIVE + ROLL-NO)
     // =========================================================================
     async function getStudentListFromSupabase(status, examContext) {
-      const marksRowsAll = await fetchAllRows(() =>
-        supabaseClient
+      const marksRowsAll = await fetchAllRows(() => {
+        let q = supabaseClient
           .from("Exam_Marks_Sheet")
           .select("*")
           .eq("class", examContext.class)
           .eq("section", examContext.section)
           .eq("exam_name", examContext.examName)
-          .eq("subject_name", examContext.subject)
-          .order("id", { ascending: true })
-      );
+          .eq("subject_name", examContext.subject);
+        if (examContext.examYear) q = q.eq("exam_year", examContext.examYear);
+        return q.order("id", { ascending: true });
+      });
 
-      const marksRows = marksRowsAll.filter(r => matchesExamRow(r, examContext));
+      const marksRows = filterMarksRowsForPaper(marksRowsAll, examContext);
 
       const filtered = marksRows.filter(row => {
-        const rollStr = String(row.roll_no == null ? "" : row.roll_no).trim();
-        if (!rollStr) return false;
+        if (!isValidRollNo(row.roll_no)) return false;
         const attn = String(row.attendance || "").trim();
         if (status === "Pending") return attn === "";
         return attn === status;
@@ -2875,10 +2904,10 @@
       const list = [];
       const seen = new Set();
       filtered.forEach(r => {
-        const sid = String(r.student_id || "").trim();
-        const rollStr = String(r.roll_no || "").trim();
-        const enrollObj = activeEnrollMap[sid];
+        const enrollObj = getEnrollObj(activeEnrollMap, r.student_id);
         if (enrollObj) {
+          const sid = String(r.student_id || "").trim();
+          const rollStr = String(r.roll_no).trim();
           if (seen.has(sid || rollStr)) return;
           seen.add(sid || rollStr);
           list.push({
@@ -3044,18 +3073,19 @@
       const kp = getKarachiParts();
       const first = payloads[0];
 
-      const { data: marksRowsAll, error: fetchErr } = await supabaseClient
-        .from("Exam_Marks_Sheet")
-        .select("*")
-        .eq("class", first.class)
-        .eq("section", first.section)
-        .eq("exam_name", first.examName)
-        .eq("subject_name", first.subject)
-        .order("id", { ascending: true });
+      const marksRowsAll = await fetchAllRows(() => {
+        let q = supabaseClient
+          .from("Exam_Marks_Sheet")
+          .select("*")
+          .eq("class", first.class)
+          .eq("section", first.section)
+          .eq("exam_name", first.examName)
+          .eq("subject_name", first.subject);
+        if (first.examYear) q = q.eq("exam_year", first.examYear);
+        return q.order("id", { ascending: true });
+      });
 
-      if (fetchErr) return { success: false, message: fetchErr.message };
-
-      const marksRows = (marksRowsAll || []).filter(r => matchesExamRow(r, first));
+      const marksRows = filterMarksRowsForPaper(marksRowsAll, first);
 
       const markInfoByRoll = {};
       marksRows.forEach(r => {
@@ -3202,29 +3232,30 @@
     // 7. QR & BARCODE SCANNER + MARKS-ONLY DUPLICATE ALERT
     // =========================================================================
     async function getExamStudentsForCache(examContext) {
-      const marksRowsAll = await fetchAllRows(() =>
-        supabaseClient
+      const marksRowsAll = await fetchAllRows(() => {
+        let q = supabaseClient
           .from("Exam_Marks_Sheet")
           .select("*")
           .eq("class", examContext.class)
           .eq("section", examContext.section)
           .eq("exam_name", examContext.examName)
-          .eq("subject_name", examContext.subject)
-          .order("id", { ascending: true })
-      );
+          .eq("subject_name", examContext.subject);
+        if (examContext.examYear) q = q.eq("exam_year", examContext.examYear);
+        return q.order("id", { ascending: true });
+      });
 
-      const marksRows = marksRowsAll.filter(r => matchesExamRow(r, examContext));
+      const marksRows = filterMarksRowsForPaper(marksRowsAll, examContext);
       const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
       const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
 
       const studentsList = [];
       const seen = new Set();
       for (const row of marksRows) {
-        const roll = String(row.roll_no == null ? "" : row.roll_no).trim();
-        if (!roll) continue;
-        const sId = String(row.student_id || "").trim();
-        const enrollObj = activeEnrollMap[sId];
+        if (!isValidRollNo(row.roll_no)) continue;
+        const enrollObj = getEnrollObj(activeEnrollMap, row.student_id);
         if (!enrollObj) continue;
+        const sId = String(row.student_id || "").trim();
+        const roll = String(row.roll_no).trim();
         if (seen.has(sId || roll)) continue;
         seen.add(sId || roll);
 
@@ -3614,19 +3645,20 @@
       const kp = getKarachiParts();
       const remarksVal = payload.remarks ? String(payload.remarks).trim() : "";
 
-      const { data: markCheckAll, error: markCheckErr } = await supabaseClient
+      let q = supabaseClient
         .from("Exam_Marks_Sheet")
         .select("*")
         .eq("roll_no", payload.rollNo)
         .eq("class", payload.class)
         .eq("section", payload.section)
         .eq("exam_name", payload.examName)
-        .eq("subject_name", payload.subject)
-        .order("id", { ascending: true });
+        .eq("subject_name", payload.subject);
+      if (payload.examYear) q = q.eq("exam_year", payload.examYear);
 
+      const { data: markCheckAll, error: markCheckErr } = await q.order("id", { ascending: true });
       if (markCheckErr) return { success: false, message: markCheckErr.message };
 
-      const markCheck = (markCheckAll || []).filter(r => matchesExamRow(r, payload));
+      const markCheck = filterMarksRowsForPaper(markCheckAll || [], payload);
       if (markCheck.length === 0) {
         return { success: false, message: "Record not found in Marks Sheet." };
       }
