@@ -766,68 +766,117 @@
       margin-bottom: 2px;
     }
 
-    /* ================= SCANNER MODAL ================= */
+    /* ================= FULL-SCREEN SCANNER + OVERLAY STUDENT CARD ================= */
     #scannerModal {
-      background: var(--bg-canvas);
+      background: #000000;
       z-index: 2000;
       position: fixed;
       inset: 0;
       display: none;
-      overflow-y: auto;
-      padding-bottom: 30px;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
     }
     .scanner-topbar {
       background: linear-gradient(135deg, var(--primary-darker), var(--primary));
       color: #fff;
-      padding: 14px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      padding: 10px 14px;
+      flex-shrink: 0;
+      z-index: 20;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
     }
-    .scanner-frame-wrap {
+    .scanner-stage {
       position: relative;
-      background: #090d16;
-      border-radius: 20px;
+      flex: 1;
+      width: 100%;
+      background: #000000;
       overflow: hidden;
-      border: 2px solid var(--primary);
-      box-shadow: var(--shadow-md);
-      min-height: 240px;
     }
-    #reader { width: 100%; background: #090d16; }
-    #reader video { border-radius: 18px; object-fit: cover; }
-    .scanner-status-bar {
-      background: rgba(15, 23, 42, 0.88);
-      color: #e2e8f0;
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 8px 12px;
+    #reader {
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      background: #000000;
+    }
+    #reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+    .scanner-floating-status {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 15;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      pointer-events: none;
     }
-    .mode-switch-card {
-      background: #fff;
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 7px;
-      box-shadow: var(--shadow-sm);
+    .scanner-floating-pill {
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 50px;
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+
+    /* FULL STUDENT DETAILS OVERLAY ON TOP OF CAMERA */
+    #studentCard {
+      position: absolute;
+      inset: 8px;
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.98);
+      border-radius: 20px;
+      border: 2.5px solid var(--primary);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      animation: popCardIn 0.18s ease-out;
+    }
+    #studentCard.duplicate-card {
+      border-color: #dc2626;
+      background: #fffafa;
+    }
+    @keyframes popCardIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* BOTTOM DOCK FOR ROLL NO & STUDENT ID INPUTS */
+    .scanner-bottom-dock {
+      flex-shrink: 0;
+      background: #ffffff;
+      padding: 10px 12px 12px;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      z-index: 25;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35);
     }
     .mode-pill-label {
       flex: 1;
       text-align: center;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-size: 0.82rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       color: var(--text-muted);
-      transition: all 0.2s ease;
+      background: #f1f5f9;
+      transition: all 0.18s ease;
     }
     input[name="searchMode"]:checked + .mode-pill-label {
       background: var(--primary);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
     }
 
     /* ================= STUDENT LIST & BATCH CARDS ================= */
@@ -1234,113 +1283,129 @@
     </div>
   </div>
 
-  <!-- SCANNER / ATTENDANCE MODAL -->
+  <!-- FULL-SCREEN SCANNER MODAL -->
   <div id="scannerModal">
+    <!-- Top Bar -->
     <div class="scanner-topbar">
-      <div class="container d-flex justify-content-between align-items-center p-0" style="max-width: 640px;">
-        <div class="d-flex align-items-center gap-2">
-          <i class="fas fa-barcode fa-lg"></i>
-          <div>
-            <h6 class="mb-0 fw-bold">QR &amp; Barcode Scanner</h6>
-            <small class="opacity-75" style="font-size:0.7rem;">Scan Student Card QR / Barcode or Search Manually</small>
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="overflow-hidden me-2">
+          <div class="fw-bold small text-truncate">
+            <i class="fas fa-qrcode me-1"></i><span id="scanClassSec"></span> | <span id="scanSub"></span>
+          </div>
+          <div class="d-flex align-items-center gap-2 mt-1">
+            <span class="badge bg-light text-dark rounded-pill" id="cachedCountBadge" style="font-size:0.68rem;">0 Students</span>
           </div>
         </div>
-        <button class="btn btn-sm btn-light text-danger fw-bold rounded-pill px-3" onclick="closeScanner()">
-          <i class="fas fa-times me-1"></i>Close
-        </button>
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
+          <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-2 py-1" style="font-size:0.74rem;" onclick="switchCamera()">
+            <i class="fas fa-sync-alt me-1"></i>Flip
+          </button>
+          <button type="button" class="btn btn-sm btn-light text-danger fw-bold rounded-pill px-3 py-1" style="font-size:0.75rem;" onclick="closeScanner()">
+            <i class="fas fa-times me-1"></i>Close
+          </button>
+        </div>
+      </div>
+
+      <div id="quickPaperPicker" class="mt-2 hidden">
+        <select id="quickPaperSelect" class="form-select form-select-sm rounded-3 fw-semibold" onchange="onQuickPaperSelected(this.value)"></select>
       </div>
     </div>
 
-    <div class="container py-3" style="max-width: 640px;">
-      <div id="scanContext" class="alert alert-success py-2 px-3 rounded-4 shadow-sm d-flex justify-content-between align-items-center small mb-3 hidden">
-        <div>
-          <i class="fas fa-book-open me-1"></i>
-          <span id="scanClassSec" class="fw-bold"></span> | <span id="scanSub" class="fw-semibold"></span>
-        </div>
-        <span class="badge bg-success rounded-pill" id="cachedCountBadge">0 Students</span>
-      </div>
-
-      <div id="quickPaperPicker" class="bg-white border rounded-4 p-3 mb-3 shadow-sm hidden">
-        <label class="small fw-bold text-success mb-2"><i class="fas fa-layer-group me-1"></i> Select Today's Paper for Scanning</label>
-        <select id="quickPaperSelect" class="form-select form-select-sm rounded-3 fw-semibold" onchange="onQuickPaperSelected(this.value)"></select>
-      </div>
-
-      <!-- Camera QR & Barcode Scanner Frame -->
-      <div class="scanner-frame-wrap mb-3">
-        <div class="scanner-status-bar">
-          <span id="camStatusText"><i class="fas fa-circle text-success me-1"></i> Camera Ready</span>
-          <div class="d-flex gap-2">
-            <button type="button" class="btn btn-xs btn-outline-light py-0 px-2 rounded-pill" style="font-size:0.7rem;" onclick="switchCamera()">
-              <i class="fas fa-sync-alt me-1"></i>Flip Cam
-            </button>
-            <button type="button" class="btn btn-xs btn-outline-warning py-0 px-2 rounded-pill" style="font-size:0.7rem;" onclick="resumeCameraScan()">
-              <i class="fas fa-redo me-1"></i>Rescan
-            </button>
-          </div>
-        </div>
-        <div id="reader"></div>
-      </div>
-
-      <!-- Search Mode Switch -->
-      <div class="mode-switch-card mb-3">
-        <div class="d-flex gap-2">
-          <input class="d-none" type="radio" name="searchMode" id="modeRoll" value="roll" checked onchange="toggleSearchMode()">
-          <label class="mode-pill-label" for="modeRoll"><i class="fas fa-hashtag me-1"></i> By Roll No</label>
-
-          <input class="d-none" type="radio" name="searchMode" id="modeID" value="id" onchange="toggleSearchMode()">
-          <label class="mode-pill-label" for="modeID"><i class="fas fa-id-badge me-1"></i> By Student ID</label>
-        </div>
-      </div>
-
-      <!-- Manual Search Inputs -->
-      <div id="inputRollWrapper" class="mb-3">
-        <div class="input-group shadow-sm rounded-4 overflow-hidden">
-          <input type="number" id="manualRollNo" class="form-control border-0 py-2 px-3" placeholder="Enter Roll No" style="font-size:1rem;" onkeydown="if(event.key==='Enter') manualSearch()">
-          <button class="btn btn-success fw-bold px-4" onclick="manualSearch()">
-            <i class="fas fa-search me-1"></i> Search
-          </button>
-        </div>
-      </div>
-
-      <div id="inputIDWrapper" class="mb-3 hidden">
-        <div class="input-group shadow-sm rounded-4 overflow-hidden">
-          <input type="number" id="manualStudentId" class="form-control border-0 py-2 px-3" placeholder="Enter Student ID" style="font-size:1rem;" onkeydown="if(event.key==='Enter') manualSearch()">
-          <button class="btn btn-success fw-bold px-4" onclick="manualSearch()">
-            <i class="fas fa-search me-1"></i> Search
-          </button>
-        </div>
-      </div>
-
-      <!-- Student Card -->
-      <div id="studentCard" class="bg-white rounded-4 p-3 mt-3 hidden border border-2 border-success shadow">
-        <div class="d-flex align-items-center mb-3">
-          <img id="stuPhoto" src="" class="rounded-circle border border-2 border-success me-3 shadow-sm" style="width:72px; height:72px; object-fit:cover;" alt="Student">
-          <div id="stuIcon" class="rounded-circle bg-light border d-flex align-items-center justify-content-center me-3 hidden" style="width:72px; height:72px;">
-            <i class="fas fa-user-graduate fa-2x text-muted"></i>
-          </div>
-          <div class="flex-grow-1">
-            <h6 id="stuName" class="fw-bold text-success mb-0"></h6>
-            <small id="stuFather" class="text-muted d-block fw-semibold"></small>
-            <div class="d-flex flex-wrap gap-1 mt-2">
-              <span class="badge bg-dark rounded-pill">Roll: <span id="stuRoll"></span></span>
-              <span class="badge bg-success rounded-pill">ID: <span id="stuID"></span></span>
-            </div>
-            <div id="stuCurrentStatus" class="badge bg-danger text-white mt-2 hidden"></div>
-          </div>
-        </div>
-
-        <div class="mb-2">
-          <label class="small fw-bold text-muted mb-1">Attendance Status</label>
-          <select id="attnStatus" class="form-select fw-bold text-success rounded-3">
-            <option value="Present">Present</option>
-            <option value="Late">Late</option>
-          </select>
-        </div>
-
-        <textarea id="remarks" class="form-control form-control-sm rounded-3 mb-3" rows="2" placeholder="Remarks (Optional)"></textarea>
-        <button id="btnSave" class="btn btn-primary-modern w-100 py-2" onclick="saveAttendance()">
-          <i class="fas fa-check-circle me-1"></i> Save Attendance
+    <!-- Full-Screen Camera Stage with Student Details Overlay ON TOP -->
+    <div class="scanner-stage">
+      <div class="scanner-floating-status">
+        <span id="camStatusText" class="scanner-floating-pill"><i class="fas fa-circle text-success me-1"></i> Camera Ready</span>
+        <button type="button" class="btn btn-sm btn-warning fw-bold rounded-pill py-1 px-3 shadow" style="font-size:0.72rem;" onclick="resumeCameraScan()">
+          <i class="fas fa-redo me-1"></i>Clear / Rescan
         </button>
+      </div>
+
+      <div id="reader"></div>
+
+      <!-- STUDENT DETAILS OVERLAY ON TOP OF CAMERA -->
+      <div id="studentCard" class="hidden">
+        <div>
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1 fw-bold">
+              <i class="fas fa-user-graduate me-1"></i>Student Details
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-bold" onclick="resumeCameraScan()">
+              <i class="fas fa-times me-1"></i>Scan Next
+            </button>
+          </div>
+
+          <div id="stuDuplicateAlertBox" class="alert alert-danger py-2 px-3 rounded-4 mb-3 small fw-bold d-flex align-items-center gap-2 hidden">
+            <i class="fas fa-exclamation-triangle fa-lg"></i>
+            <div>
+              <div id="stuDuplicateTitle">Already Marked!</div>
+              <div class="fw-normal" style="font-size:0.72rem;">Scan any other student directly to replace this card.</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center bg-light p-3 rounded-4 border mb-3">
+            <img id="stuPhoto" src="" class="rounded-circle border border-3 border-success me-3 shadow-sm" style="width:78px; height:78px; object-fit:cover; flex-shrink:0;" alt="Student">
+            <div id="stuIcon" class="rounded-circle bg-white border d-flex align-items-center justify-content-center me-3 hidden" style="width:78px; height:78px; flex-shrink:0;">
+              <i class="fas fa-user-graduate fa-2x text-muted"></i>
+            </div>
+            <div class="flex-grow-1 overflow-hidden">
+              <h5 id="stuName" class="fw-bold text-success mb-1 text-truncate"></h5>
+              <small id="stuFather" class="text-muted d-block fw-semibold text-truncate"></small>
+              <div class="d-flex flex-wrap gap-1 mt-2">
+                <span class="badge bg-dark rounded-pill px-2 py-1">Roll: <span id="stuRoll"></span></span>
+                <span class="badge bg-success rounded-pill px-2 py-1">ID: <span id="stuID"></span></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="stuEntryControls">
+            <div class="mb-2">
+              <label class="small fw-bold text-muted mb-1">Attendance Status</label>
+              <select id="attnStatus" class="form-select fw-bold text-success rounded-3">
+                <option value="Present">Present</option>
+                <option value="Late">Late</option>
+              </select>
+            </div>
+            <textarea id="remarks" class="form-control form-control-sm rounded-3 mb-3" rows="2" placeholder="Remarks (Optional)"></textarea>
+          </div>
+        </div>
+
+        <div class="d-grid gap-2 mt-2">
+          <button id="btnSave" class="btn btn-primary-modern w-100 py-2" onclick="saveAttendance()">
+            <i class="fas fa-check-circle me-1"></i> Save Attendance
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm rounded-4 py-2 fw-bold" onclick="resumeCameraScan()">
+            <i class="fas fa-qrcode me-1"></i> Dismiss &amp; Scan Next Student
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Dock: Roll No & Student ID Search Box -->
+    <div class="scanner-bottom-dock">
+      <div class="d-flex gap-2 mb-2">
+        <input class="d-none" type="radio" name="searchMode" id="modeRoll" value="roll" checked onchange="toggleSearchMode()">
+        <label class="mode-pill-label" for="modeRoll"><i class="fas fa-hashtag me-1"></i> By Roll No</label>
+
+        <input class="d-none" type="radio" name="searchMode" id="modeID" value="id" onchange="toggleSearchMode()">
+        <label class="mode-pill-label" for="modeID"><i class="fas fa-id-badge me-1"></i> By Student ID</label>
+      </div>
+
+      <div id="inputRollWrapper">
+        <div class="input-group rounded-3 overflow-hidden border">
+          <input type="number" id="manualRollNo" class="form-control border-0 py-2 px-3" placeholder="Enter Roll No..." style="font-size:0.95rem;" onkeydown="if(event.key==='Enter') manualSearch()">
+          <button class="btn btn-success fw-bold px-4" onclick="manualSearch()">
+            <i class="fas fa-search me-1"></i> Search
+          </button>
+        </div>
+      </div>
+
+      <div id="inputIDWrapper" class="hidden">
+        <div class="input-group rounded-3 overflow-hidden border">
+          <input type="number" id="manualStudentId" class="form-control border-0 py-2 px-3" placeholder="Enter Student ID..." style="font-size:0.95rem;" onkeydown="if(event.key==='Enter') manualSearch()">
+          <button class="btn btn-success fw-bold px-4" onclick="manualSearch()">
+            <i class="fas fa-search me-1"></i> Search
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1468,6 +1533,8 @@
     let isScannerRunning = false;
     let currentFacingMode = "environment";
     let scanLock = false;
+    let lastScannedText = "";
+    let lastScannedTime = 0;
     let appCloseSeconds = 0;
     let appTimerInterval = null;
     let earlyTimerInterval = null;
@@ -1585,6 +1652,18 @@
         });
       }
       return map;
+    }
+
+    async function fetchMarksForPaperSafe(examContext) {
+      return await fetchAllRows(() => {
+        let q = supabaseClient
+          .from("Exam_Marks_Sheet")
+          .select("*")
+          .ilike("class", `%${String(examContext.class || "").trim()}%`)
+          .ilike("exam_name", `%${String(examContext.examName || "").trim()}%`);
+        if (examContext.examYear) q = q.eq("exam_year", examContext.examYear);
+        return q.order("id", { ascending: true });
+      });
     }
 
     function getKarachiParts(dateObj = new Date()) {
@@ -2359,9 +2438,7 @@
       });
 
       if (papers.length > 0) {
-        const examNames = [...new Set(papers.map(p => p.examName).filter(Boolean))];
         const classes = [...new Set(papers.map(p => p.class).filter(Boolean))];
-        const sections = [...new Set(papers.map(p => p.section).filter(Boolean))];
         const examYears = [...new Set(papers.map(p => p.examYear).filter(v => v !== "" && v != null))];
 
         const [marksData, sheetsRes] = await Promise.all([
@@ -2369,9 +2446,7 @@
             let q = supabaseClient
               .from("Exam_Marks_Sheet")
               .select("*")
-              .in("exam_name", examNames)
-              .in("class", classes)
-              .in("section", sections);
+              .in("class", classes);
             if (examYears.length > 0) q = q.in("exam_year", examYears);
             return q.order("id", { ascending: true });
           }),
@@ -2602,17 +2677,7 @@
 
       document.getElementById("loader").classList.remove("hidden");
       try {
-        const marksRowsAll = await fetchAllRows(() => {
-          let q = supabaseClient
-            .from("Exam_Marks_Sheet")
-            .select("*")
-            .eq("class", p.class)
-            .eq("section", p.section)
-            .eq("exam_name", p.examName)
-            .eq("subject_name", p.subject);
-          if (p.examYear) q = q.eq("exam_year", p.examYear);
-          return q.order("id", { ascending: true });
-        });
+        const marksRowsAll = await fetchMarksForPaperSafe(p);
         const marksRows = filterMarksRowsForPaper(marksRowsAll, p);
 
         const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
@@ -2794,18 +2859,10 @@
           }));
 
         if (schedule.length > 0) {
-          const examNames = [...new Set(schedule.map(s => s.examName).filter(Boolean))];
-          const classes = [...new Set(schedule.map(s => s.class).filter(Boolean))];
-          const sections = [...new Set(schedule.map(s => s.section).filter(Boolean))];
           const examYears = [...new Set(schedule.map(s => s.examYear).filter(v => v !== "" && v != null))];
 
           const marksData = await fetchAllRows(() => {
-            let q = supabaseClient
-              .from("Exam_Marks_Sheet")
-              .select("*")
-              .in("exam_name", examNames)
-              .in("class", classes)
-              .in("section", sections);
+            let q = supabaseClient.from("Exam_Marks_Sheet").select("*");
             if (examYears.length > 0) q = q.in("exam_year", examYears);
             return q.order("id", { ascending: true });
           });
@@ -2872,21 +2929,10 @@
     }
 
     // =========================================================================
-    // 6. STUDENT LIST (STRICT EXAM + ACTIVE + ROLL-NO)
+    // 6. STUDENT LIST (UNIFIED SAFE MATCHING -> ALWAYS MATCHES CARD STATS)
     // =========================================================================
     async function getStudentListFromSupabase(status, examContext) {
-      const marksRowsAll = await fetchAllRows(() => {
-        let q = supabaseClient
-          .from("Exam_Marks_Sheet")
-          .select("*")
-          .eq("class", examContext.class)
-          .eq("section", examContext.section)
-          .eq("exam_name", examContext.examName)
-          .eq("subject_name", examContext.subject);
-        if (examContext.examYear) q = q.eq("exam_year", examContext.examYear);
-        return q.order("id", { ascending: true });
-      });
-
+      const marksRowsAll = await fetchMarksForPaperSafe(examContext);
       const marksRows = filterMarksRowsForPaper(marksRowsAll, examContext);
 
       const filtered = marksRows.filter(row => {
@@ -3073,18 +3119,7 @@
       const kp = getKarachiParts();
       const first = payloads[0];
 
-      const marksRowsAll = await fetchAllRows(() => {
-        let q = supabaseClient
-          .from("Exam_Marks_Sheet")
-          .select("*")
-          .eq("class", first.class)
-          .eq("section", first.section)
-          .eq("exam_name", first.examName)
-          .eq("subject_name", first.subject);
-        if (first.examYear) q = q.eq("exam_year", first.examYear);
-        return q.order("id", { ascending: true });
-      });
-
+      const marksRowsAll = await fetchMarksForPaperSafe(first);
       const marksRows = filterMarksRowsForPaper(marksRowsAll, first);
 
       const markInfoByRoll = {};
@@ -3229,21 +3264,10 @@
     }
 
     // =========================================================================
-    // 7. QR & BARCODE SCANNER + MARKS-ONLY DUPLICATE ALERT
+    // 7. FULL-SCREEN QR & BARCODE SCANNER + SEAMLESS DUPLICATE REPLACEMENT
     // =========================================================================
     async function getExamStudentsForCache(examContext) {
-      const marksRowsAll = await fetchAllRows(() => {
-        let q = supabaseClient
-          .from("Exam_Marks_Sheet")
-          .select("*")
-          .eq("class", examContext.class)
-          .eq("section", examContext.section)
-          .eq("exam_name", examContext.examName)
-          .eq("subject_name", examContext.subject);
-        if (examContext.examYear) q = q.eq("exam_year", examContext.examYear);
-        return q.order("id", { ascending: true });
-      });
-
+      const marksRowsAll = await fetchMarksForPaperSafe(examContext);
       const marksRows = filterMarksRowsForPaper(marksRowsAll, examContext);
       const studentIds = [...new Set(marksRows.map(r => r.student_id).filter(Boolean))];
       const activeEnrollMap = await fetchActiveEnrollmentMap(studentIds);
@@ -3264,6 +3288,7 @@
           : "";
 
         studentsList.push({
+          markRowId: row.id,
           rollNo: roll,
           studentId: sId,
           name: enrollObj.name,
@@ -3320,8 +3345,9 @@
 
     async function onQuickPaperSelected(idx) {
       selectedPaper = todaysPapers[Number(idx)];
-      document.getElementById("studentCard").classList.add("hidden");
+      resetStudentOverlay();
       scanLock = false;
+      lastScannedText = "";
       await loadPaperIntoScanner(selectedPaper);
     }
 
@@ -3339,7 +3365,6 @@
         if (res.success) {
           cachedStudents = res.students;
           document.getElementById("cachedCountBadge").innerText = `${cachedStudents.length} Students`;
-          document.getElementById("scanContext").classList.remove("hidden");
           document.getElementById("modeRoll").checked = true;
           document.getElementById("manualRollNo").value = "";
           document.getElementById("manualStudentId").value = "";
@@ -3363,7 +3388,24 @@
         document.getElementById("inputRollWrapper").classList.add("hidden");
         document.getElementById("inputIDWrapper").classList.remove("hidden");
       }
-      document.getElementById("studentCard").classList.add("hidden");
+    }
+
+    function resetStudentOverlay() {
+      closePopup();
+      const card = document.getElementById("studentCard");
+      card.classList.add("hidden");
+      card.classList.remove("duplicate-card");
+      document.getElementById("stuDuplicateAlertBox").classList.add("hidden");
+      document.getElementById("stuDuplicateTitle").innerText = "";
+      document.getElementById("stuEntryControls").classList.remove("hidden");
+      document.getElementById("btnSave").classList.remove("hidden");
+      document.getElementById("btnSave").disabled = false;
+      document.getElementById("stuPhoto").src = "";
+      document.getElementById("stuName").innerText = "";
+      document.getElementById("stuFather").innerText = "";
+      document.getElementById("stuRoll").innerText = "";
+      document.getElementById("stuID").innerText = "";
+      document.getElementById("remarks").value = "";
     }
 
     async function stopQrCamera() {
@@ -3407,8 +3449,9 @@
       const config = {
         fps: 15,
         qrbox: (viewfinderWidth, viewfinderHeight) => {
-          const width = Math.max(200, Math.min(340, Math.floor(viewfinderWidth * 0.85)));
-          const height = Math.max(140, Math.min(240, Math.floor(viewfinderHeight * 0.65)));
+          const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+          const width = Math.max(200, Math.min(340, Math.floor(minEdge * 0.78)));
+          const height = Math.max(150, Math.min(260, Math.floor(minEdge * 0.56)));
           return { width, height };
         }
       };
@@ -3431,8 +3474,11 @@
     }
 
     function openScanner() {
-      document.getElementById("scannerModal").style.display = "block";
+      document.getElementById("scannerModal").style.display = "flex";
+      resetStudentOverlay();
       scanLock = false;
+      lastScannedText = "";
+      lastScannedTime = 0;
       startQrCamera();
     }
 
@@ -3443,7 +3489,8 @@
 
     function resumeCameraScan() {
       scanLock = false;
-      document.getElementById("studentCard").classList.add("hidden");
+      lastScannedText = "";
+      resetStudentOverlay();
       document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Ready for Next QR / Barcode`;
     }
 
@@ -3528,11 +3575,23 @@
     }
 
     function onScanSuccess(decodedText, decodedResult) {
+      const now = Date.now();
+      const cleanCode = String(decodedText || "").trim();
+      if (!cleanCode) return;
+
+      // Ignore rapid duplicate reads of the exact same card within 2.2 seconds
+      if (cleanCode === lastScannedText && (now - lastScannedTime) < 2200) return;
+      // If an unmarked student card is currently open waiting for user to click Save, don't overwrite
       if (scanLock) return;
-      scanLock = true;
+
+      lastScannedText = cleanCode;
+      lastScannedTime = now;
       playBeep();
 
-      const parsed = parseQrPayload(decodedText);
+      // Immediately clear any previous popup or previous duplicate student card
+      closePopup();
+
+      const parsed = parseQrPayload(cleanCode);
       const preferId = document.getElementById("modeID").checked;
       const fmtName = decodedResult && decodedResult.result && decodedResult.result.format
         ? String(decodedResult.result.format.formatName || "")
@@ -3562,16 +3621,18 @@
           `<i class="fas fa-check-circle text-info me-1"></i> Scanned: Roll ${escapeHtml(student.rollNo)} | ID ${escapeHtml(student.studentId)}`;
         renderStudent(student);
       } else {
-        showPopup(`No student found for scanned code: ${parsed.raw}`, "error");
+        resetStudentOverlay();
         scanLock = false;
+        showPopup(`No student found for scanned code: ${parsed.raw}`, "error");
       }
     }
 
     async function closeScanner(silent = false) {
       await stopQrCamera();
       document.getElementById("scannerModal").style.display = "none";
-      document.getElementById("studentCard").classList.add("hidden");
+      resetStudentOverlay();
       scanLock = false;
+      lastScannedText = "";
       selectedPaper = null;
       cachedStudents = [];
       if (!silent && currentUser && currentUser.name) {
@@ -3580,6 +3641,7 @@
     }
 
     function performLocalSearch(val, type) {
+      closePopup();
       const student = type === "roll"
         ? findStudentByRollCandidate(val)
         : findStudentByIdCandidate(val);
@@ -3587,8 +3649,9 @@
       if (student) {
         renderStudent(student);
       } else {
-        showPopup("No student found with this " + (type === "roll" ? "Roll No" : "ID"), "error");
+        resetStudentOverlay();
         scanLock = false;
+        showPopup("No student found with this " + (type === "roll" ? "Roll No" : "ID"), "error");
       }
     }
 
@@ -3598,12 +3661,13 @@
         ? document.getElementById("manualRollNo").value.trim()
         : document.getElementById("manualStudentId").value.trim();
       if (val) {
-        scanLock = true;
         performLocalSearch(val, isRoll ? "roll" : "id");
       }
     }
 
     function renderStudent(d) {
+      resetStudentOverlay();
+
       const img = document.getElementById("stuPhoto");
       const icon = document.getElementById("stuIcon");
 
@@ -3628,42 +3692,61 @@
       document.getElementById("remarks").value = "";
       document.getElementById("attnStatus").value = "Present";
       currentUser.tempStudentId = d.studentId;
+      currentUser.tempMarkRowId = d.markRowId || null;
 
-      const statusBadge = document.getElementById("stuCurrentStatus");
+      const card = document.getElementById("studentCard");
+      const dupBox = document.getElementById("stuDuplicateAlertBox");
+      const dupTitle = document.getElementById("stuDuplicateTitle");
+      const entryControls = document.getElementById("stuEntryControls");
+      const btnSave = document.getElementById("btnSave");
+
       if (d.currentStatus) {
-        statusBadge.innerText = "Already Marked in Marks Sheet: " + d.currentStatus;
-        statusBadge.classList.remove("hidden");
+        // Duplicate student! Show red warning inside card, hide save, and DO NOT lock camera so next student scans immediately!
+        card.classList.add("duplicate-card");
+        dupTitle.innerText = `Duplicate! Already Marked as: ${d.currentStatus}`;
+        dupBox.classList.remove("hidden");
+        entryControls.classList.add("hidden");
+        btnSave.classList.add("hidden");
+        scanLock = false;
       } else {
-        statusBadge.classList.add("hidden");
+        card.classList.remove("duplicate-card");
+        dupBox.classList.add("hidden");
+        entryControls.classList.remove("hidden");
+        btnSave.classList.remove("hidden");
+        scanLock = true;
       }
 
-      document.getElementById("studentCard").classList.remove("hidden");
-      document.getElementById("studentCard").scrollIntoView({ behavior: "smooth" });
+      card.classList.remove("hidden");
     }
 
     async function saveAttendanceStrict(payload) {
       const kp = getKarachiParts();
       const remarksVal = payload.remarks ? String(payload.remarks).trim() : "";
 
-      let q = supabaseClient
-        .from("Exam_Marks_Sheet")
-        .select("*")
-        .eq("roll_no", payload.rollNo)
-        .eq("class", payload.class)
-        .eq("section", payload.section)
-        .eq("exam_name", payload.examName)
-        .eq("subject_name", payload.subject);
-      if (payload.examYear) q = q.eq("exam_year", payload.examYear);
+      let targetMarkRow = null;
 
-      const { data: markCheckAll, error: markCheckErr } = await q.order("id", { ascending: true });
-      if (markCheckErr) return { success: false, message: markCheckErr.message };
+      if (payload.markRowId) {
+        const { data: byIdRows, error: byIdErr } = await supabaseClient
+          .from("Exam_Marks_Sheet")
+          .select("*")
+          .eq("id", payload.markRowId)
+          .limit(1);
+        if (byIdErr) return { success: false, message: byIdErr.message };
+        if (byIdRows && byIdRows.length > 0) targetMarkRow = byIdRows[0];
+      }
 
-      const markCheck = filterMarksRowsForPaper(markCheckAll || [], payload);
-      if (markCheck.length === 0) {
+      if (!targetMarkRow) {
+        const marksRowsAll = await fetchMarksForPaperSafe(payload);
+        const markCheck = filterMarksRowsForPaper(marksRowsAll, payload).filter(
+          r => String(r.roll_no).trim() === String(payload.rollNo).trim()
+        );
+        if (markCheck.length > 0) targetMarkRow = markCheck[0];
+      }
+
+      if (!targetMarkRow) {
         return { success: false, message: "Record not found in Marks Sheet." };
       }
 
-      const targetMarkRow = markCheck[0];
       const existingMarkAttn = targetMarkRow.attendance;
       if (existingMarkAttn && String(existingMarkAttn).trim() !== "") {
         return {
@@ -3714,6 +3797,7 @@
 
     async function saveAttendance() {
       const payload = {
+        markRowId: currentUser.tempMarkRowId || null,
         rollNo: document.getElementById("stuRoll").innerText,
         class: selectedPaper.class,
         section: selectedPaper.section,
@@ -3730,8 +3814,8 @@
 
       const localStu = cachedStudents.find(s => String(s.studentId) === String(payload.studentId));
       if (localStu && localStu.currentStatus && localStu.currentStatus !== "") {
-        showPopup("Duplicate Blocked! Student is already marked in Marks Sheet as " + localStu.currentStatus, "error");
-        scanLock = false;
+        localStu.currentStatus = localStu.currentStatus;
+        renderStudent(localStu);
         return;
       }
 
@@ -3745,22 +3829,20 @@
         btn.disabled = false;
 
         if (res.success) {
-          showPopup("Attendance Saved!", "success");
           if (localStu) localStu.currentStatus = payload.status;
-          document.getElementById("studentCard").classList.add("hidden");
+          resetStudentOverlay();
           document.getElementById("manualRollNo").value = "";
           document.getElementById("manualStudentId").value = "";
-          document.getElementById("camStatusText").innerHTML = `<i class="fas fa-circle text-success me-1"></i> Camera Active - Scan Next QR / Barcode`;
+          document.getElementById("camStatusText").innerHTML = `<i class="fas fa-check-circle text-success me-1"></i> Saved! Scan Next Student`;
           scanLock = false;
         } else {
           if (res.alreadyStatus && localStu) {
             localStu.currentStatus = res.alreadyStatus;
-            const statusBadge = document.getElementById("stuCurrentStatus");
-            statusBadge.innerText = "Already Marked in Marks Sheet: " + res.alreadyStatus;
-            statusBadge.classList.remove("hidden");
+            renderStudent(localStu);
+          } else {
+            showPopup(res.message, "error");
+            scanLock = false;
           }
-          showPopup(res.message, "error");
-          scanLock = false;
         }
       } catch (err) {
         btn.innerHTML = '<i class="fas fa-check-circle me-1"></i> Save Attendance';
