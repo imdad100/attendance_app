@@ -3633,9 +3633,11 @@
     }
 
     function submitBatch() {
+      const kp = getKarachiParts();
       const payloads = currentPendingList.map(r => {
         const chosenStatus = batchMarks[r.roll];
         const finalStatus = chosenStatus || "Present";
+        const isAbsent = normStr(finalStatus) === "absent";
         const remarkInput = document.getElementById(`batch-remark-${r.roll}`);
         const typedRemark = remarkInput ? remarkInput.value.trim() : "";
         const finalRemark = typedRemark || (!chosenStatus && finalStatus === "Present" ? "Auto Present" : "");
@@ -3654,7 +3656,11 @@
           examMonth: selectedPaper.examMonth,
           subject: selectedPaper.subject,
           session: selectedPaper.session,
-          user: currentUser.name
+          user: currentUser.name,
+          attnDate: kp.ymd,
+          arrivalTime: isAbsent ? null : kp.time12,
+          departTime: isAbsent ? null : "",
+          timeStamp: kp.timeStamp
         };
       });
 
@@ -3722,15 +3728,17 @@
 
           const existingToday = todayAttnMap[String(p.studentId)];
           if (!existingToday) {
+            const isAbsent = normStr(p.status) === "absent";
+            const attnDateYMD = p.attnDate ? normalizeDateToYMD(p.attnDate) : kp.ymd;
             logsToInsert.push({
               student_id: Number(p.studentId) || p.studentId,
-              attn_date: kp.mdy,
+              attn_date: attnDateYMD,
               attn_status: p.status,
-              arrival_time: kp.time12,
-              depart_time: "",
+              arrival_time: isAbsent ? null : (p.arrivalTime || kp.time12),
+              depart_time: isAbsent ? null : (p.departTime ?? ""),
               session: p.session || "",
               saveby: p.user || "",
-              timestamp: kp.timeStamp,
+              timestamp: p.timeStamp || kp.timeStamp,
               remarks: remarksVal
             });
           } else {
@@ -3759,7 +3767,7 @@
               .from("Exam_Marks_Sheet")
               .update({
                 attendance: grp.status,
-                attn_date_time: kp.timeStamp,
+                attn_date_time: first.timeStamp || kp.timeStamp,
                 saved_by: first.user,
                 remarks: grp.remarks
               })
@@ -3800,7 +3808,9 @@
     }
 
     function submitManualMark() {
+      const kp = getKarachiParts();
       const reason = document.getElementById("markReason").value.trim();
+      const isAbsent = normStr(tempMarkData.status) === "absent";
       const payload = {
         rollNo: tempMarkData.roll,
         studentId: tempMarkData.id,
@@ -3813,7 +3823,11 @@
         examMonth: selectedPaper.examMonth,
         subject: selectedPaper.subject,
         session: selectedPaper.session,
-        user: currentUser.name
+        user: currentUser.name,
+        attnDate: kp.ymd,
+        arrivalTime: isAbsent ? null : kp.time12,
+        departTime: isAbsent ? null : "",
+        timeStamp: kp.timeStamp
       };
       closeMarkModal();
       enqueueSyncItem("single_attendance", payload);
@@ -4468,12 +4482,14 @@
         const existingToday = todayAttnMap[String(payload.studentId)];
 
         if (!existingToday) {
+          const isAbsent = normStr(payload.status) === "absent";
+          const attnDateYMD = payload.attnDate ? normalizeDateToYMD(payload.attnDate) : kp.ymd;
           await insertAttendanceLogsSafe([{
             student_id: Number(payload.studentId) || payload.studentId,
-            attn_date: payload.attnDate || kp.mdy,
+            attn_date: attnDateYMD,
             attn_status: payload.status,
-            arrival_time: payload.arrivalTime || kp.time12,
-            depart_time: "",
+            arrival_time: isAbsent ? null : (payload.arrivalTime || kp.time12),
+            depart_time: isAbsent ? null : (payload.departTime ?? ""),
             session: payload.session || "",
             saveby: payload.user || "",
             timestamp: payload.timeStamp || kp.timeStamp,
@@ -4492,6 +4508,8 @@
     // Instant 0ms save via persistent sync queue (zero waiting & zero data loss)
     function saveAttendance() {
       const kp = getKarachiParts();
+      const statusVal = document.getElementById("attnStatus").value;
+      const isAbsent = normStr(statusVal) === "absent";
       const payload = {
         markRowId: currentUser.tempMarkRowId || null,
         rollNo: document.getElementById("stuRoll").innerText,
@@ -4503,11 +4521,12 @@
         subject: selectedPaper.subject,
         session: selectedPaper.session,
         studentId: currentUser.tempStudentId,
-        status: document.getElementById("attnStatus").value,
+        status: statusVal,
         remarks: document.getElementById("remarks").value.trim(),
         user: currentUser.name,
-        attnDate: kp.mdy,
-        arrivalTime: kp.time12,
+        attnDate: kp.ymd,
+        arrivalTime: isAbsent ? null : kp.time12,
+        departTime: isAbsent ? null : "",
         timeStamp: kp.timeStamp
       };
 
